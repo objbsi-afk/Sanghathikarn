@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดเก็บรายได้ กพม.พล.-2 · อำเภอวัดโบสถ์</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;          /* พื้นหลังหลัก (Slate 50 - ขาวอมฟ้าอ่อนๆ สบายตา) */
+      --content: #f1f5f9;     /* พื้นหลังส่วนเนื้อหา/ไฮไลต์ (Blue 50 - ฟ้าอ่อนนุ่มนวล) */
+      --card: #ffffff;        /* พื้นหลังการ์ด/กล่องข้อมูล */
+      --border: #cbd5e1;      /* เส้นขอบ (Slate 300 - เทาอมฟ้า) */
+      --fg: #0f172a;          /* สีตัวอักษรหลัก (Slate 900 - กรมท่าเข้ม อ่านชัด) */
+      --muted: #475569;       /* สีตัวอักษรรอง (Slate 600 - เทาเข้ม) */
+      --primary: #1d4ed8;     /* สีหลัก/ปุ่มกด (Blue 600 - น้ำเงินมาตรฐาน มืออาชีพ) */
+      --primary-fg: #ffffff;  /* สีตัวอักษรบนปุ่มหลัก */
+      --link: #0284c7;        /* สีลิงก์ (Sky 600 - ฟ้าสดใส แยกจากปุ่มหลักได้ชัด) */
+      --success: #059669;     /* สีสถานะสำเร็จ (เขียว) */
+      --warning: #d97706;     /* สีสถานะแจ้งเตือน (ส้มอำพัน) */
+      --error: #dc2626;       /* สีสถานะผิดพลาด (แดง) */
+    }
+    body {
+      font-family: 'Sarabun', -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(6, 95, 70, 0.04); }
+    .surface { background: var(--content); border: 1px solid var(--border); }
+    .emerald-head { background: linear-gradient(135deg, #065f46 0%, #059669 100%); color: #ffffff; border: 1px solid #047857; border-radius: 14px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      body * { visibility: hidden !important; }
+      .print-area, .print-area * { visibility: visible !important; }
+      .print-area { position: fixed; inset: 0; padding: 24px; background: #fff !important; color: #000 !important; }
+      /* นภ.3: พิมพ์เฉพาะตาราง เป็นหลายหน้าได้ (A4 แนวนอน) */
+      body.print-niyaphat > #appRoot { display: none !important; }
+      body.print-niyaphat #printNiyaphatModal { position: static !important; display: block !important; padding: 0 !important; background: transparent !important; }
+      body.print-niyaphat #printNiyaphatModal > .card { max-width: none !important; max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+      body.print-niyaphat #printNiyaphatModal > .card > *:not(#printNiyaphatArea) { display: none !important; }
+      body.print-niyaphat #printNiyaphatArea { position: static !important; padding: 0 !important; border: 0 !important; }
+      #printNiyaphatArea thead { display: table-header-group; }
+      #printNiyaphatArea tr { break-inside: avoid; }
+    }
+    @page niyaphat { size: A4 landscape; margin: 10mm; }
+    #printNiyaphatArea { page: niyaphat; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="appRoot" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="emerald-head p-4 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="min-w-0 flex-1 space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded" style="background:#fef08a;color:#064e3b">กพม.พล.-2 (Live Google Sheets)</span>
+          <span id="metaSubtitle" class="text-xs px-2.5 py-0.5 rounded" style="background:rgba(255,255,255,0.16);color:#fefce8">กำลังโหลดข้อมูล...</span>
+        </div>
+        <h1 class="text-base sm:text-[17px] font-bold text-white leading-snug">ระบบจัดเก็บรายได้กองทุนช่วยเหลือพระสังฆาธิการมรณภาพ จังหวัดพิษณุโลก</h1>
+        <p id="metaAsOf" class="text-xs" style="color:#ecfdf5">กำลังเชื่อมต่อฐานข้อมูล Google Sheet...</p>
+      </div>
+
+      <div class="flex flex-wrap xl:flex-nowrap items-center gap-1.5 shrink-0">
+        <button id="btnOpenNpPaymentModal" type="button" class="text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap" style="background:#fef08a;color:#064e3b">+ ใบสำคัญ นิตยภัต</button>
+        <button id="btnOpenReceiptModal" type="button" class="text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap" style="background:#fef08a;color:#064e3b">+ ใบสำคัญ กพม.</button>
+        <button id="btnRefresh" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap" style="background:#fefce8;color:#064e3b">รีเฟรช</button>
+        <button id="btnOpenAddMember" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap" style="background:#fefce8;color:#064e3b">+ เพิ่มสมาชิก</button>
+        <button id="btnOpenSheet" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap" style="background:#fefce8;color:#064e3b">🔒 Google Sheet</button>
+        <button id="btnExportCsv" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap" style="background:#ffffff;color:#047857">ส่งออก CSV</button>
+      </div>
+    </header>
+
+    <!-- Status Toast -->
+    <div id="toast" class="hidden card px-4 py-2.5 text-xs font-medium"></div>
+
+    <!-- Tabs & Filters -->
+    <section class="card p-3.5 space-y-3">
+      <div id="tabBarRow" class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color:var(--border)">
+        <div class="flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-lg surface">
+          <button data-tab="kpm" class="tab-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">กพม. พล.</button>
+          <span class="h-4 w-px" style="background:var(--border)"></span>
+          <button type="button" data-kpm-view="round10" class="kpm-view-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">บันทึกเก็บเงิน ครั้งที่ 10</button>
+          <button type="button" data-kpm-view="ledger" class="kpm-view-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">ทะเบียนสมาชิก</button>
+          <button type="button" data-kpm-view="logs" class="kpm-view-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">ใบสำคัญรับเงิน & ประวัติ</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <div class="flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-lg surface">
+            <button data-tab="niyaphat" class="tab-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">นิตยภัต 2570</button>
+            <span class="h-4 w-px" style="background:var(--border)"></span>
+            <button type="button" data-np-view="roster" class="np-view-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">บัญชีนิตยภัต</button>
+            <button type="button" data-np-view="payments" class="np-view-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">บันทึกเก็บเงินรายเดือน</button>
+            <button type="button" data-np-view="logs" class="np-view-btn text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer">ใบสำคัญรับเงิน & ประวัติ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="kpmFilterBar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <input id="fSearch" type="search" placeholder="ค้นหารหัส, ชื่อ, ฉายา, วัด, เบอร์โทร..." class="lg:col-span-2 text-xs px-3 py-2 rounded-lg surface focus:outline-none" />
+        <select id="fTambon" class="text-xs px-3 py-2 rounded-lg surface focus:outline-none">
+          <option value="">ทุกตำบล</option>
+        </select>
+        <select id="fStatus" class="text-xs px-3 py-2 rounded-lg surface focus:outline-none">
+          <option value="">ทุกสถานะ</option>
+          <option value="คงอยู่">คงอยู่</option>
+          <option value="มรณภาพ">มรณภาพ</option>
+          <option value="ลาออก">ลาออก</option>
+        </select>
+        <select id="fRound10" class="text-xs px-3 py-2 rounded-lg surface focus:outline-none">
+          <option value="">ครั้งที่ 10: ทั้งหมด</option>
+          <option value="paid">ชำระแล้วครั้งที่ 10</option>
+          <option value="unpaid">ค้างชำระครั้งที่ 10 (คงอยู่)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Tab: กพม. พล. -->
+    <section id="tab-kpm" class="tab-panel space-y-4">
+      <!-- KPI Grid -->
+      <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- Sub-view: บันทึกเก็บเงิน ครั้งที่ 10 -->
+      <div id="kpmRound10Panel" class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">บันทึกการจัดเก็บเงิน ครั้งที่ 10 ลง Google Sheet โดยตรง</h2>
+                <p class="text-xs" style="color:var(--muted)">กดปุ่ม "บันทึกชำระ 500 ฿" เพื่อเขียนข้อมูลลงคอลัมน์ X ใน Google Sheet และคำนวณยอดสรุปอัตโนมัติ</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button id="btnStaffMode" type="button" onclick="toggleStaffMode()" class="px-2.5 py-1 rounded border cursor-pointer font-semibold"></button>
+                <button data-r10sub="unpaid" class="r10-sub-btn px-2.5 py-1 rounded border cursor-pointer font-semibold">ค้างชำระ</button>
+                <button data-r10sub="paid" class="r10-sub-btn px-2.5 py-1 rounded border cursor-pointer font-semibold">ชำระแล้ว</button>
+                <button data-r10sub="all" class="r10-sub-btn px-2.5 py-1 rounded border cursor-pointer font-semibold">ทั้งหมด</button>
+              </div>
+            </div>
+            <div id="r10List" class="space-y-2 max-h-[640px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="card p-4 space-y-2.5">
+              <h2 class="text-sm font-bold">สรุปเป้าหมาย ครั้งที่ 10</h2>
+              <div id="r10StatsBox" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="card p-4 space-y-3">
+              <h2 class="text-sm font-bold">ช่องทางรับโอน (PromptPay)</h2>
+              <div class="p-2.5 rounded-lg surface text-xs space-y-0.5">
+                <div class="font-semibold">เจ้าอธิการฐาปกรณ์ แสงทับทิม</div>
+                <div style="color:var(--muted)">ธนาคารกรุงเทพ · Thai QR Payment (PromptPay)</div>
+              </div>
+              <div class="rounded-lg overflow-hidden border p-2 flex flex-col items-center bg-white" style="border-color:var(--border)">
+                <img id="qrImg" alt="QR Code พร้อมเพย์ เจ้าอธิการฐาปกรณ์ แสงทับทิม" class="hidden w-full max-w-[260px] h-auto rounded" />
+                <div id="qrPlaceholder" class="text-xs py-6 text-center" style="color:var(--muted)">กำลังโหลดภาพ QR Code จาก Google Drive...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view: ทะเบียนสมาชิก -->
+      <div id="kpmLedgerPanel" class="hidden">
+        <div class="card p-4 space-y-3">
+          <h2 class="text-sm font-bold">ทะเบียนสมาชิกและประวัติการชำระเงิน (คลิกแถวเพื่อแก้ไข/บันทึกรายครั้ง)</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse min-w-[860px]">
+              <thead>
+                <tr class="border-b text-left" style="border-color:var(--border);color:var(--muted)">
+                  <th class="py-2 px-2">รหัส</th>
+                  <th class="py-2 px-2">รายนาม / ฉายา</th>
+                  <th class="py-2 px-2">วัด</th>
+                  <th class="py-2 px-2">ตำบล</th>
+                  <th class="py-2 px-2">เบอร์โทร</th>
+                  <th class="py-2 px-2">สถานะ</th>
+                  <th class="py-2 px-2 text-right">สมัคร/บำรุง</th>
+                  <th class="py-2 px-2">ครั้งที่ 1–10</th>
+                  <th class="py-2 px-2 text-right">รวม (฿)</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody" class="divide-y" style="border-color:var(--border)"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view: ใบสำคัญรับเงิน & ประวัติ -->
+      <div id="kpmLogsPanel" class="hidden space-y-4">
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">ทะเบียนใบสำคัญรับเงิน (ชีท ทะเบียนใบสำคัญรับเงิน)</h2>
+              <p class="text-xs" style="color:var(--muted)">แสดงใบสำคัญรับเงินที่บันทึกผ่านระบบ พร้อมปุ่มดูและพิมพ์ใบสำคัญรับเงิน</p>
+            </div>
+            <button type="button" onclick="openReceiptModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer" style="background:var(--success);color:#fff">+ ออกใบสำคัญรับเงินใหม่</button>
+          </div>
+          <div id="receiptsList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-4 space-y-3">
+            <h2 class="text-sm font-bold">ประวัติการบันทึกล่าสุด (Log_การจัดเก็บ)</h2>
+            <div id="logsList" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="card p-4 space-y-3">
+            <h2 class="text-sm font-bold">ไฟล์ในโฟลเดอร์ กพม.พล. (Google Drive)</h2>
+            <div id="driveList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: นิตยภัต 2570 (แบบ นภ.3) -->
+    <section id="tab-niyaphat" class="tab-panel hidden space-y-4">
+      <div id="npKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      <div id="npGroupGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+
+      <!-- Sub-view: บัญชีนิตยภัต -->
+      <div id="npRosterPanel" class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color:var(--border)">
+          <div>
+            <h2 class="text-sm font-bold">บัญชีรายละเอียดเงินอุดหนุนอุปถัมภ์นิตยภัต พระสังฆาธิการ พระสมณศักดิ์และพระเปรียญ ประจำปีงบประมาณ 2570</h2>
+            <p class="text-xs" style="color:var(--muted)">เดือนตุลาคม 2569 - เดือนมีนาคม 2570 (6 เดือน) · แบบ นภ.3 อำเภอวัดโบสถ์ · คลิกแถวเพื่อแก้ไข · ข้อมูล ณ <span id="npAsOf">-</span></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnNpAdd" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer" style="background:var(--success);color:#fff">+ เพิ่มรายการ</button>
+            <button id="btnNpPrint" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">พิมพ์ นภ.3</button>
+            <button id="btnNpCsv" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer" style="background:#ffffff;color:#047857">ส่งออก CSV</button>
+          </div>
+        </div>
+        <div id="npMissing" class="hidden p-3 rounded-lg surface text-xs space-y-2" style="color:var(--error)">
+          <div id="npMissingMsg"></div>
+          <button id="btnNpCreate" type="button" class="px-3 py-1.5 rounded-lg font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">สร้างชีท นิตยภัต-2570 จากแบบ นภ.3 (46 รายการ)</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="npSearch" type="search" placeholder="ค้นหาลำดับ, ชื่อ, ฉายา, วัด, ตำบล, ตำแหน่ง..." class="lg:col-span-2 text-xs px-3 py-2 rounded-lg surface focus:outline-none" />
+          <select id="npGroup" class="text-xs px-3 py-2 rounded-lg surface focus:outline-none">
+            <option value="">ทุกกลุ่ม</option>
+          </select>
+          <select id="npTambon" class="text-xs px-3 py-2 rounded-lg surface focus:outline-none">
+            <option value="">ทุกตำบล</option>
+          </select>
+        </div>
+        <div id="npFilterSummary" class="text-xs tabular-nums" style="color:var(--muted)"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[980px]">
+            <thead>
+              <tr class="border-b text-left" style="border-color:var(--border);color:var(--muted)">
+                <th class="py-2 px-2 text-center">ลำดับที่</th>
+                <th class="py-2 px-2">ชื่อ - ฉายา</th>
+                <th class="py-2 px-2">วัด</th>
+                <th class="py-2 px-2">ตำบล</th>
+                <th class="py-2 px-2">ตำแหน่ง</th>
+                <th class="py-2 px-2 text-right">เดือนละ</th>
+                <th class="py-2 px-2 text-center">เดือน</th>
+                <th class="py-2 px-2 text-right">รวม</th>
+                <th class="py-2 px-2">หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="npBody" class="divide-y" style="border-color:var(--border)"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-view: บันทึกเก็บเงินรายเดือน -->
+      <div id="npPaymentPanel" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">บันทึกยอดรับนิตยภัตแยกรายเดือน</h2>
+            <p class="text-xs" style="color:var(--muted)">ยอดเริ่มต้นตามบัญชีช่อง “เดือนละ” · หนึ่งรายการต่อรูปต่อเดือน · แสดงเฉพาะยอดรับจริง ไม่คำนวณยอดค้าง</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs">
+            <span>เดือน</span>
+            <select id="npPaymentMonth" class="px-3 py-2 rounded-lg surface focus:outline-none"></select>
+          </label>
+        </div>
+        <div id="npPaymentKpi" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <input id="npPaymentSearch" type="search" placeholder="ค้นหาลำดับ ชื่อ วัด หรือตำบล..." class="w-full sm:max-w-md text-xs px-3 py-2 rounded-lg surface focus:outline-none" />
+        <div id="npPaymentSummary" class="text-xs" style="color:var(--muted)"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[880px]">
+            <thead>
+              <tr class="border-b text-left" style="border-color:var(--border);color:var(--muted)">
+                <th class="py-2 px-2 text-center">ลำดับ</th>
+                <th class="py-2 px-2">ชื่อ - ฉายา</th>
+                <th class="py-2 px-2">วัด</th>
+                <th class="py-2 px-2">ตำบล</th>
+                <th class="py-2 px-2 text-right">เดือนละตามบัญชี</th>
+                <th class="py-2 px-2 text-right">ยอดรับจริง</th>
+                <th class="py-2 px-2">วันที่รับ</th>
+                <th class="py-2 px-2">สถานะ</th>
+                <th class="py-2 px-2">ดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="npPaymentBody" class="divide-y" style="border-color:var(--border)"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-view: ใบสำคัญรับเงิน & ประวัติ (นิตยภัต 2570) -->
+      <div id="npLogsPanel" class="hidden space-y-4">
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">ทะเบียนใบสำคัญรับเงิน นิตยภัต 2570 (ชีท นิตยภัต-2570-บันทึกจ่าย)</h2>
+              <p class="text-xs" style="color:var(--muted)">แสดงใบสำคัญรับเงินนิตยภัตที่บันทึกผ่านระบบ พร้อมปุ่มดูสลิป แก้ไข และพิมพ์ใบสำคัญรับเงิน</p>
+            </div>
+            <button type="button" onclick="openNiyaphatPaymentForm()" class="text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer" style="background:var(--success);color:#fff">+ ออกใบสำคัญนิตยภัตใหม่</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="npReceiptSearch" type="search" placeholder="ค้นหาเลขที่ใบสำคัญ, ชื่อ, วัด, ตำบล, ช่องทาง..." class="sm:col-span-2 text-xs px-3 py-2 rounded-lg surface focus:outline-none" />
+            <select id="npReceiptMonth" class="text-xs px-3 py-2 rounded-lg surface focus:outline-none">
+              <option value="">ทุกเดือน</option>
+            </select>
+          </div>
+          <div id="npReceiptSummary" class="text-xs tabular-nums" style="color:var(--muted)"></div>
+          <div id="npReceiptsList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-4 space-y-3">
+            <h2 class="text-sm font-bold">ประวัติการบันทึกล่าสุด นิตยภัต (Log_การจัดเก็บ)</h2>
+            <div id="npLogsList" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="card p-4 space-y-3">
+            <h2 class="text-sm font-bold">ไฟล์ในโฟลเดอร์ กพม.พล. (Google Drive)</h2>
+            <div id="npDriveList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Member Edit Modal -->
+  <div id="memberModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="card max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b" style="border-color:var(--border)">
+        <div>
+          <div id="mMeta" class="text-xs" style="color:var(--muted)"></div>
+          <h3 id="mTitle" class="text-base font-bold mt-0.5"></h3>
+          <p id="mSub" class="text-xs" style="color:var(--muted)"></p>
+        </div>
+        <button id="mClose" type="button" class="text-xs px-2.5 py-1 rounded surface cursor-pointer">ปิด</button>
+      </div>
+      <div id="mBody" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <form id="addForm" class="card max-w-lg w-full p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color:var(--border)">
+        <h3 class="text-sm font-bold">เพิ่มสมาชิกใหม่เข้า Google Sheet</h3>
+        <button id="addClose" type="button" class="px-2 py-1 rounded surface cursor-pointer">ปิด</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="space-y-1"><span>เลขที่สมาชิก *</span><input name="id" required placeholder="เช่น 405469" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>เบอร์โทร</span><input name="phone" placeholder="08-xxxx-xxxx" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1 col-span-2"><span>รายนาม / ราชทินนาม *</span><input name="name" required placeholder="เช่น พระอธิการ..." class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>ชื่อเดิม / ฉายา</span><input name="alias" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>วัด *</span><input name="wat" required class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>ตำบล *</span><input name="tambon" required placeholder="วัดโบสถ์ / คันโช้ง / ..." class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>อำเภอ</span><input name="amphoe" value="วัดโบสถ์" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>ค่าสมัคร+บำรุง (บาท)</span><input name="signupFee" type="number" value="500" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>ค่าช่วยเหลือครั้งแรก (บาท)</span><input name="firstHelpFee" type="number" value="500" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="submit" class="px-4 py-2 rounded-lg font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">บันทึกลง Google Sheet</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Receipt & Payment Recording Modal -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <form id="receiptForm" class="card max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color:var(--border)">
+        <div>
+          <h3 class="text-sm font-bold">บันทึกใบสำคัญรับเงิน และชำระเงิน</h3>
+          <p style="color:var(--muted)">บันทึกลงตาราง 4-วัดโบสถ์ และชีท ทะเบียนใบสำคัญรับเงิน</p>
+        </div>
+        <button id="receiptClose" type="button" class="px-2 py-1 rounded surface cursor-pointer">ปิด</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="space-y-1 sm:col-span-2">
+          <span>สมาชิกผู้ชำระ *</span>
+          <select id="rcMember" name="memberId" required class="w-full px-2.5 py-2 rounded surface"></select>
+        </label>
+        <label class="space-y-1">
+          <span>รายการที่ชำระ *</span>
+          <select id="rcItem" name="itemKey" required class="w-full px-2.5 py-2 rounded surface"></select>
+        </label>
+        <label class="space-y-1">
+          <span>จำนวนเงิน (บาท) *</span>
+          <input id="rcAmount" name="amount" type="number" min="0" step="1" value="500" required class="w-full px-2.5 py-1.5 rounded surface tabular-nums" />
+        </label>
+        <label class="space-y-1">
+          <span>เลขที่ใบสำคัญรับเงิน *</span>
+          <input id="rcNo" name="receiptNo" required placeholder="เช่น กพม-วบ-69/001" class="w-full px-2.5 py-1.5 rounded surface font-mono" />
+        </label>
+        <label class="space-y-1">
+          <span>วันที่ชำระ / ออกใบสำคัญ *</span>
+          <input id="rcDate" name="paymentDate" required placeholder="เช่น 29 พฤศจิกายน 2569" class="w-full px-2.5 py-1.5 rounded surface" />
+        </label>
+        <label class="space-y-1">
+          <span>ช่องทางชำระ *</span>
+          <select id="rcMethod" name="paymentMethod" class="w-full px-2.5 py-2 rounded surface">
+            <option value="โอนพร้อมเพย์ (PromptPay)">โอนพร้อมเพย์ (PromptPay)</option>
+            <option value="เงินสด">เงินสด</option>
+            <option value="โอนบัญชีธนาคาร">โอนบัญชีธนาคาร</option>
+          </select>
+        </label>
+        <label class="space-y-1">
+          <span>ผู้รับเงิน</span>
+          <input id="rcReceiver" name="receiver" value="เจ้าอธิการฐาปกรณ์ เขมจิตฺโต" class="w-full px-2.5 py-1.5 rounded surface" />
+        </label>
+        <label class="space-y-1 sm:col-span-2">
+          <span>หมายเหตุ (ถ้ามี)</span>
+          <input id="rcNote" name="note" placeholder="เช่น โอนเข้าบัญชีกรุงเทพ เวลา 15:30 น." class="w-full px-2.5 py-1.5 rounded surface" />
+        </label>
+        <label class="space-y-1 sm:col-span-2">
+          <span>แนบสลิป / ภาพใบสำคัญรับเงิน (ไม่บังคับ · เก็บใน Drive)</span>
+          <input id="rcSlip" type="file" accept="image/*,.pdf" class="w-full px-2 py-1.5 rounded surface" />
+        </label>
+      </div>
+      <div id="rcPaidBanner" class="hidden p-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2" style="background:color-mix(in srgb,var(--success) 12%,transparent);border-color:var(--success);color:var(--success)"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t" style="border-color:var(--border)">
+        <button id="rcSubmitBtn" type="submit" class="px-4 py-2 rounded-lg font-semibold cursor-pointer" style="background:var(--success);color:#fff">บันทึกใบสำคัญรับเงินและชำระ</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Printable Receipt Preview Modal -->
+  <div id="printReceiptModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="card max-w-xl w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">ตัวอย่างใบสำคัญรับเงิน</h3>
+        <div class="flex gap-2">
+          <button type="button" onclick="window.print()" class="text-xs px-3 py-1.5 rounded font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">พิมพ์ / PDF</button>
+          <button type="button" onclick="document.getElementById('printReceiptModal').classList.add('hidden')" class="text-xs px-2.5 py-1.5 rounded surface cursor-pointer">ปิด</button>
+        </div>
+      </div>
+      <div id="printArea" class="print-area p-5 rounded-lg border bg-white text-black text-xs space-y-3" style="border-color:#d1d5db"></div>
+    </div>
+  </div>
+
+  <!-- Niyaphat (นภ.3) Add/Edit Modal -->
+  <div id="npModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <form id="npForm" class="card max-w-lg w-full p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color:var(--border)">
+        <div>
+          <h3 id="npFormTitle" class="text-sm font-bold">รายการนิตยภัต</h3>
+          <p style="color:var(--muted)">บันทึกลงชีท นิตยภัต-2570 (แบบ นภ.3)</p>
+        </div>
+        <button id="npClose" type="button" class="px-2 py-1 rounded surface cursor-pointer">ปิด</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="space-y-1 col-span-2"><span>ชื่อ - ฉายา *</span><input name="name" required placeholder="เช่น พระอธิการ... ปุณฺโณ" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>วัด *</span><input name="wat" required class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>ตำบล *</span><input name="tambon" required placeholder="วัดโบสถ์ / คันโช้ง / ..." class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1 col-span-2"><span>ตำแหน่ง *</span><input name="position" required placeholder="เช่น เจ้าอาวาส / จต. ท้อแท้" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1"><span>เดือนละ (บาท) *</span><input name="monthly" type="number" min="0" step="1" value="1800" required class="w-full px-2.5 py-1.5 rounded surface tabular-nums" /></label>
+        <label class="space-y-1"><span>จำนวนเดือน (0–12) *</span><input name="months" type="number" min="0" max="12" step="1" value="6" required class="w-full px-2.5 py-1.5 rounded surface tabular-nums" /></label>
+        <label class="space-y-1 col-span-2"><span>หมายเหตุ</span><input name="note" placeholder="เช่น เจ้าอาวาส / ปธ.6" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1 col-span-2"><span>กลุ่ม *</span><select name="group" id="npGroupSelect" required class="w-full px-2.5 py-2 rounded surface"></select></label>
+      </div>
+      <input type="hidden" name="seq" id="npSeq" />
+      <div class="text-xs" style="color:var(--muted)">รวม = เดือนละ × จำนวนเดือน · ปกติ 6 เดือน (ต.ค. 2569 - มี.ค. 2570) หากมรณภาพ/ย้ายออกกลางงวดให้ลดจำนวนเดือน</div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border)">
+        <button id="npDeleteBtn" type="button" class="hidden px-3 py-2 rounded-lg font-semibold cursor-pointer" style="color:var(--error)">ลบรายการ</button>
+        <span></span>
+        <button id="npSubmitBtn" type="submit" class="px-4 py-2 rounded-lg font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">บันทึกลง Google Sheet</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Niyaphat Monthly Payment Modal -->
+  <div id="npPaymentModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <form id="npPaymentForm" class="card max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color:var(--border)">
+        <div>
+          <h3 id="npPaymentTitle" class="text-sm font-bold">บันทึกยอดรับนิตยภัต</h3>
+          <p id="npPaymentSubtitle" style="color:var(--muted)"></p>
+        </div>
+        <button id="npPaymentClose" type="button" class="px-2 py-1 rounded surface cursor-pointer">ปิด</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="space-y-1 sm:col-span-2">
+          <label for="npPaymentMemberSelect">พระสังฆาธิการ (บัญชีนิตยภัต) *</label>
+          <select id="npPaymentMemberSelect" name="seq" required class="w-full px-2.5 py-2 rounded surface"></select>
+        </div>
+        <div class="space-y-1 sm:col-span-2">
+          <label for="npPaymentMonthSelect">เดือนที่รับ *</label>
+          <select id="npPaymentMonthSelect" name="monthKey" required class="w-full px-2.5 py-2 rounded surface"></select>
+        </div>
+      </div>
+      <div id="npPaymentStatusBanner" class="hidden p-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2" style="background:color-mix(in srgb,var(--success) 12%,transparent);border-color:var(--success);color:var(--success)"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="space-y-1"><span>ยอดรับจริง (บาท) *</span><input name="amount" type="number" min="1" step="1" required class="w-full px-2.5 py-1.5 rounded surface tabular-nums" /></label>
+        <label class="space-y-1"><span>วันที่รับ *</span><input name="paidDate" type="date" required class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1">
+          <span>ช่องทางชำระ *</span>
+          <select id="npPaymentMethod" name="paymentMethod" class="w-full px-2.5 py-2 rounded surface">
+            <option value="โอนบัญชีธนาคาร">โอนบัญชีธนาคาร</option>
+            <option value="โอนพร้อมเพย์ (PromptPay)">โอนพร้อมเพย์ (PromptPay)</option>
+            <option value="เงินสด">เงินสด</option>
+          </select>
+        </label>
+        <label class="space-y-1">
+          <span>ผู้รับเงิน</span>
+          <input id="npPaymentReceiver" name="receiver" value="เจ้าอธิการฐาปกรณ์ เขมจิตฺโต" class="w-full px-2.5 py-1.5 rounded surface" />
+        </label>
+        <label class="space-y-1 sm:col-span-2"><span>หมายเหตุ</span><input name="note" class="w-full px-2.5 py-1.5 rounded surface" /></label>
+        <label class="space-y-1 sm:col-span-2">
+          <span>แนบสลิป / หลักฐานการรับเงิน (ไม่บังคับ · เก็บใน Drive)</span>
+          <input id="npPaymentSlip" type="file" accept="image/*,.pdf" class="w-full px-2 py-1.5 rounded surface" />
+        </label>
+      </div>
+      <div id="npExistingSlipRow" class="hidden text-xs"></div>
+      <div class="text-xs" style="color:var(--muted)">การบันทึกซ้ำในเดือนเดิมจะแก้ไขรายการเดิม ไม่สร้างรายการซ้ำ</div>
+      <div class="flex justify-end gap-2 pt-2 border-t" style="border-color:var(--border)">
+        <button id="npPaymentSubmit" type="submit" class="px-4 py-2 rounded-lg font-semibold cursor-pointer" style="background:var(--success);color:#fff">บันทึกยอดรับ</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Printable นภ.3 Niyaphat Roster -->
+  <div id="printNiyaphatModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="card max-w-5xl w-full max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold">ตัวอย่างแบบ นภ.3 — บัญชีนิตยภัต ประจำปีงบประมาณ 2570 (อำเภอวัดโบสถ์)</h3>
+        <div class="flex gap-2">
+          <button type="button" onclick="window.print()" class="text-xs px-3 py-1.5 rounded font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">พิมพ์ / PDF (A4 แนวนอน)</button>
+          <button type="button" onclick="closeNiyaphatPrint()" class="text-xs px-2.5 py-1.5 rounded surface cursor-pointer">ปิด</button>
+        </div>
+      </div>
+      <div id="printNiyaphatArea" class="print-area p-5 rounded-lg border bg-white text-black" style="border-color:#d1d5db"></div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal for Opening Google Sheet -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color:var(--border)">
+        <h3 class="text-sm font-bold">🔒 ยืนยันรหัส Admin เพื่อเปิด Google Sheet</h3>
+        <button id="adminClose" type="button" class="px-2 py-1 rounded surface cursor-pointer">ปิด</button>
+      </div>
+      <form id="adminPinForm" class="space-y-2.5">
+        <label class="block space-y-1">
+          <span>รหัส Admin</span>
+          <input id="adminPinInput" type="password" autocomplete="current-password" required placeholder="กรอกรหัส Admin" class="w-full px-3 py-2 rounded surface" />
+        </label>
+        <div id="adminError" class="hidden text-xs font-semibold" style="color:var(--error)"></div>
+        <button id="adminVerifyBtn" type="submit" class="w-full py-2 rounded-lg font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">ยืนยันเปิด Google Sheet</button>
+      </form>
+      <div id="adminUnlockedBox" class="hidden p-3 rounded-lg surface space-y-2 text-center">
+        <div class="font-semibold" style="color:var(--success)">ยืนยันสิทธิ์ Admin สำเร็จ</div>
+        <a id="unlockedSheetLink" href="#" target="_blank" rel="noopener" class="inline-block w-full py-2 rounded-lg font-semibold" style="background:var(--success);color:#fff">เปิด Google Sheet ทันที →</a>
+      </div>
+      <div class="pt-2 border-t" style="border-color:var(--border)">
+        <button id="btnToggleChangePin" type="button" class="text-xs underline cursor-pointer" style="color:var(--muted)">เปลี่ยนรหัส Admin</button>
+        <form id="changePinForm" class="hidden mt-2 space-y-2">
+          <input id="oldPinInput" type="password" required placeholder="รหัส Admin เดิม" class="w-full px-2.5 py-1.5 rounded surface" />
+          <input id="newPinInput" type="password" required minlength="4" placeholder="รหัส Admin ใหม่ (อย่างน้อย 4 ตัว)" class="w-full px-2.5 py-1.5 rounded surface" />
+          <button type="submit" class="w-full py-1.5 rounded-lg surface font-semibold cursor-pointer">บันทึกรหัส Admin ใหม่</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff PIN Modal for Quick Payment -->
+  <div id="staffModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color:var(--border)">
+        <h3 class="text-sm font-bold">🔒 เข้าสู่ระบบเจ้าหน้าที่ (ชำระด่วน 500)</h3>
+        <button id="staffClose" type="button" class="px-2 py-1 rounded surface cursor-pointer">ปิด</button>
+      </div>
+      <p style="color:var(--muted)">ปุ่ม "ชำระด่วน 500" สงวนสิทธิ์เฉพาะเจ้าหน้าที่ กรุณายืนยันรหัสเจ้าหน้าที่เพื่อเปิดใช้งาน</p>
+      <form id="staffPinForm" class="space-y-2.5">
+        <label class="block space-y-1">
+          <span>รหัสเจ้าหน้าที่</span>
+          <input id="staffPinInput" type="password" autocomplete="current-password" required placeholder="กรอกรหัสเจ้าหน้าที่" class="w-full px-3 py-2 rounded surface" />
+        </label>
+        <div id="staffError" class="hidden text-xs font-semibold" style="color:var(--error)"></div>
+        <button id="staffVerifyBtn" type="submit" class="w-full py-2 rounded-lg font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">ยืนยันสิทธิ์เจ้าหน้าที่</button>
+      </form>
+      <div class="pt-2 border-t" style="border-color:var(--border)">
+        <button id="btnToggleChangeStaffPin" type="button" class="text-xs underline cursor-pointer" style="color:var(--muted)">เปลี่ยนรหัสเจ้าหน้าที่</button>
+        <form id="changeStaffPinForm" class="hidden mt-2 space-y-2">
+          <input id="oldStaffPinInput" type="password" required placeholder="รหัสเจ้าหน้าที่เดิม หรือ รหัส Admin" class="w-full px-2.5 py-1.5 rounded surface" />
+          <input id="newStaffPinInput" type="password" required minlength="4" placeholder="รหัสเจ้าหน้าที่ใหม่ (อย่างน้อย 4 ตัว)" class="w-full px-2.5 py-1.5 rounded surface" />
+          <button type="submit" class="w-full py-1.5 rounded-lg surface font-semibold cursor-pointer">บันทึกรหัสเจ้าหน้าที่ใหม่</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let DATA = null;
+    let activeMemberId = null;
+    let verifiedStaffPin = sessionStorage.getItem("kpm_staff_pin") || "";
+    const state = {
+      tab: "kpm",
+      kpmView: "round10",
+      search: "",
+      tambon: "",
+      status: "",
+      round10: "",
+      r10Sub: "unpaid",
+      npSearch: "",
+      npGroup: "",
+      npTambon: "",
+      npView: "roster",
+      npPaymentSearch: "",
+      npPaymentMonth: "",
+      npReceiptSearch: "",
+      npReceiptMonth: ""
+    };
+    const fmt = n => Number(n || 0).toLocaleString("th-TH");
+    const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function showToast(msg, isError) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = isError ? "var(--error)" : "var(--success)";
+      el.style.color = isError ? "var(--error)" : "var(--success)";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4000);
+    }
+
+    function loadData() {
+      if (typeof google === "undefined" || !google.script) {
+        showToast("หน้านี้ทำงานร่วมกับ Google Apps Script (Code.gs) — กรุณา Deploy เป็น Web App ใน Google Sheets", true);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => { DATA = res; hydrateDropdowns(); renderAll(); })
+        .withFailureHandler(err => showToast("โหลดข้อมูลไม่สำเร็จ: " + err.message, true))
+        .getDashboardData();
+    }
+
+    function hydrateDropdowns() {
+      document.getElementById("metaSubtitle").textContent = DATA.meta.subtitle;
+      document.getElementById("metaAsOf").textContent = `ข้อมูล ณ ${DATA.meta.asOfText} · อัปเดตหน้าจอ ${DATA.meta.lastUpdated}`;
+
+      const fTambon = document.getElementById("fTambon");
+      const current = fTambon.value;
+      fTambon.innerHTML = '<option value="">ทุกตำบล</option>';
+      [...new Set(DATA.members.map(m => m.tambon))].forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t; opt.textContent = `ต.${t}`;
+        fTambon.appendChild(opt);
+      });
+      fTambon.value = current;
+      hydrateNiyaphatFilters();
+    }
+
+    function getFiltered() {
+      const q = state.search.trim().toLowerCase();
+      return DATA.members.filter(m => {
+        const r10Paid = typeof m.rounds[9] === "number" && m.rounds[9] > 0;
+        if (state.tambon && m.tambon !== state.tambon) return false;
+        if (state.status && m.status !== state.status) return false;
+        if (state.round10 === "paid" && !r10Paid) return false;
+        if (state.round10 === "unpaid" && !(m.status === "คงอยู่" && !r10Paid)) return false;
+        if (q && !`${m.id} ${m.name} ${m.alias} ${m.wat} ${m.tambon} ${m.phone}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      const all = DATA.members;
+      const filtered = getFiltered();
+      const active = all.filter(m => m.status === "คงอยู่");
+      const r10Paid = active.filter(m => typeof m.rounds[9] === "number" && m.rounds[9] > 0);
+      const grand = all.reduce((a, m) => a + m.total, 0);
+
+      document.getElementById("kpiGrid").innerHTML = [
+        { l: "ยอดจัดเก็บสะสมทั้งหมด", v: `${fmt(grand)} ฿`, s: `จากสมาชิก ${all.length} รูป`, c: "var(--primary)" },
+        { l: "ครั้งที่ 10 (ล่าสุด)", v: `${r10Paid.length} / ${active.length} รูป`, s: `เก็บแล้ว ${fmt(r10Paid.reduce((a,m)=>a+m.rounds[9],0))} ฿ · ค้าง ${active.length - r10Paid.length} รูป`, c: "var(--warning)" },
+        { l: "สมาชิกคงอยู่", v: `${active.length} รูป`, s: `มรณภาพ ${all.filter(m=>m.status==="มรณภาพ").length} · ลาออก ${all.filter(m=>m.status==="ลาออก").length}`, c: "var(--success)" },
+        { l: "ค่าบำรุงรายปี 4", v: `${active.filter(m=>m.fees[6]>0).length} / ${active.length} รูป`, s: `ยอดรวม ${fmt(all.reduce((a,m)=>a+(m.fees[6]||0),0))} ฿`, c: "var(--link)" }
+      ].map(k => `
+        <div class="card p-4 space-y-1">
+          <div class="text-xs" style="color:var(--muted)">${k.l}</div>
+          <div class="text-2xl font-bold tabular-nums" style="color:${k.c}">${k.v}</div>
+          <div class="text-xs tabular-nums" style="color:var(--muted)">${k.s}</div>
+        </div>
+      `).join("");
+
+      renderRound10(filtered);
+      renderLedger(filtered);
+      renderLogsAndDrive();
+      renderNiyaphat();
+      updateTabsUI();
+    }
+
+    function renderRound10(filtered) {
+      const activeAll = DATA.members.filter(m => m.status === "คงอยู่");
+      const paidAll = activeAll.filter(m => typeof m.rounds[9] === "number" && m.rounds[9] > 0);
+      const unpaidAll = activeAll.filter(m => !(typeof m.rounds[9] === "number" && m.rounds[9] > 0));
+      const pct = activeAll.length ? (paidAll.length / activeAll.length * 100) : 0;
+
+      const byTambon = {};
+      unpaidAll.forEach(m => { byTambon[m.tambon] = (byTambon[m.tambon] || 0) + 1; });
+      const tambonRows = Object.entries(byTambon).sort((a, b) => b[1] - a[1]).map(([t, cnt]) => `
+        <div class="flex justify-between" style="color:var(--muted)">
+          <span>ต.${esc(t)}</span>
+          <span class="tabular-nums">${cnt} รูป (${fmt(cnt * 500)} ฿)</span>
+        </div>
+      `).join("");
+
+      document.getElementById("r10StatsBox").innerHTML = `
+        <div class="flex justify-between"><span>เป้าหมายสมาชิกคงอยู่</span><span class="font-bold tabular-nums">${activeAll.length} รูป (${fmt(activeAll.length * 500)} ฿)</span></div>
+        <div class="flex justify-between" style="color:var(--success)"><span>ชำระแล้ว</span><span class="font-bold tabular-nums">${paidAll.length} รูป (${fmt(paidAll.reduce((a, m) => a + m.rounds[9], 0))} ฿)</span></div>
+        <div class="flex justify-between" style="color:var(--warning)"><span>ค้างติดตาม</span><span class="font-bold tabular-nums">${unpaidAll.length} รูป (${fmt(unpaidAll.length * 500)} ฿)</span></div>
+        <div class="pt-1">
+          <div class="h-2.5 rounded-full surface overflow-hidden">
+            <div class="h-full rounded-full" style="width:${pct.toFixed(1)}%;background:var(--success)"></div>
+          </div>
+        </div>
+        ${tambonRows ? `<div class="pt-2 mt-2 border-t space-y-1" style="border-color:var(--border)"><div class="font-semibold">ค้างติดตามแยกรายตำบล</div>${tambonRows}</div>` : ""}
+      `;
+
+      const qrImg = document.getElementById("qrImg");
+      const qrPh = document.getElementById("qrPlaceholder");
+      if (DATA.qrDataUri) {
+        qrImg.src = DATA.qrDataUri;
+        qrImg.classList.remove("hidden");
+        qrPh.classList.add("hidden");
+      } else {
+        qrImg.classList.add("hidden");
+        qrPh.textContent = "กรุณาอนุญาตสิทธิ์ Google Drive ใน Apps Script เพื่อแสดงรูป QR Code";
+        qrPh.classList.remove("hidden");
+      }
+
+      const staffBtn = document.getElementById("btnStaffMode");
+      if (staffBtn) {
+        if (verifiedStaffPin) {
+          staffBtn.textContent = "🟢 โหมดเจ้าหน้าที่ (เปิดอยู่)";
+          staffBtn.style.background = "color-mix(in srgb,var(--success) 15%,transparent)";
+          staffBtn.style.color = "var(--success)";
+          staffBtn.style.borderColor = "var(--success)";
+        } else {
+          staffBtn.textContent = "🔒 เฉพาะเจ้าหน้าที่";
+          staffBtn.style.background = "var(--content)";
+          staffBtn.style.color = "var(--warning)";
+          staffBtn.style.borderColor = "var(--border)";
+        }
+      }
+
+      document.querySelectorAll(".r10-sub-btn").forEach(b => {
+        const act = b.dataset.r10sub === state.r10Sub;
+        b.style.background = act ? "var(--primary)" : "var(--content)";
+        b.style.color = act ? "var(--primary-fg)" : "var(--fg)";
+        b.style.borderColor = act ? "var(--primary)" : "var(--border)";
+      });
+
+      let list = filtered.filter(m => m.status === "คงอยู่");
+      if (state.r10Sub === "unpaid") list = list.filter(m => !(m.rounds[9] > 0));
+      else if (state.r10Sub === "paid") list = list.filter(m => m.rounds[9] > 0);
+
+      document.getElementById("r10List").innerHTML = list.length ? list.map(m => {
+        const paid = typeof m.rounds[9] === "number" && m.rounds[9] > 0;
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg surface">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs px-1.5 py-0.5 rounded card">${esc(m.id)}</span>
+                <span class="font-bold text-xs">${esc(m.name)} ${esc(m.alias)}</span>
+                <span class="text-xs font-semibold" style="color:${paid ? "var(--success)" : "var(--warning)"}">${paid ? `✓ ชำระแล้ว ${fmt(m.rounds[9])} ฿` : "ค้างชำระ 500 ฿"}</span>
+              </div>
+              <div class="text-xs mt-0.5" style="color:var(--muted)">${esc(m.wat)} · ต.${esc(m.tambon)} · โทร ${esc(m.phone)}</div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              ${paid
+                ? `<button onclick="showRound10Receipt('${esc(m.id)}')" class="text-xs px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer" style="background:var(--success);color:#fff">ใบสำคัญชำระเงิน</button>
+                   <button onclick="openReceiptModal('${esc(m.id)}','round',10,${m.rounds[9] || 500})" class="text-xs px-2.5 py-1.5 rounded-lg card cursor-pointer">แก้ใบสำคัญ/ยอด</button>
+                   <button onclick="submitPayment('${esc(m.id)}','round',10,null)" class="text-xs px-2.5 py-1.5 rounded-lg card cursor-pointer">ล้างยอด</button>`
+                : `<button onclick="openReceiptModal('${esc(m.id)}','round',10,500)" class="text-xs px-3 py-1.5 rounded-lg font-semibold cursor-pointer" style="background:var(--success);color:#fff">ใบสำคัญ / ชำระ</button>
+                   ${verifiedStaffPin
+                     ? `<button onclick="submitQuickPayment('${esc(m.id)}')" class="text-xs px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">ชำระด่วน 500</button>`
+                     : `<button onclick="openStaffModal()" class="text-xs px-2.5 py-1.5 rounded-lg surface font-semibold cursor-pointer" style="color:var(--warning)">🔒 เฉพาะเจ้าหน้าที่</button>`}`}
+              <button onclick="openMember('${esc(m.id)}')" class="text-xs px-2.5 py-1.5 rounded-lg card cursor-pointer">แก้ไขรายรูป</button>
+            </div>
+          </div>
+        `;
+      }).join("") : '<div class="py-8 text-center text-xs" style="color:var(--muted)">ไม่พบรายการ</div>';
+    }
+
+    function renderLedger(filtered) {
+      document.getElementById("ledgerBody").innerHTML = filtered.map(m => `
+        <tr onclick="openMember('${esc(m.id)}')" class="cursor-pointer hover:opacity-85">
+          <td class="py-2 px-2 font-mono">${esc(m.id)}</td>
+          <td class="py-2 px-2"><div class="font-semibold">${esc(m.name)}</div><div style="color:var(--muted)">${esc(m.alias)}</div></td>
+          <td class="py-2 px-2">${esc(m.wat)}</td>
+          <td class="py-2 px-2">${esc(m.tambon)}</td>
+          <td class="py-2 px-2">${esc(m.phone)}</td>
+          <td class="py-2 px-2 font-semibold" style="color:${m.status==="คงอยู่"?"var(--success)":m.status==="มรณภาพ"?"var(--error)":"var(--warning)"}">${esc(m.status)}</td>
+          <td class="py-2 px-2 text-right tabular-nums">${fmt(m.feeTotal)}</td>
+          <td class="py-2 px-2">
+            <div class="flex gap-1">${m.rounds.map((v,i)=>`<span class="inline-flex w-5 h-5 items-center justify-center rounded border text-[11px]" style="border-color:var(--border);color:${typeof v==="number"&&v>0?"var(--success)":"var(--muted)"}">${i+1}</span>`).join("")}</div>
+          </td>
+          <td class="py-2 px-2 text-right font-bold tabular-nums">${fmt(m.total)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderDriveListHtml() {
+      return (DATA.driveFiles || []).length
+        ? DATA.driveFiles.map(f => `
+          <a href="${f.url}" target="_blank" rel="noopener" class="block p-2.5 rounded-lg surface">
+            <div class="font-semibold">${esc(f.name)}</div>
+            <div style="color:var(--muted)">อัปเดต ${esc(f.updated)}</div>
+          </a>`).join("")
+        : `<a href="${DATA.meta.folderUrl}" target="_blank" rel="noopener" style="color:var(--link)">เปิดโฟลเดอร์ กพม.พล. ใน Google Drive →</a>`;
+    }
+
+    function renderLogsAndDrive() {
+      const receipts = DATA.receipts || [];
+      document.getElementById("receiptsList").innerHTML = receipts.length
+        ? receipts.map((r, idx) => `
+          <div class="p-3 rounded-lg surface flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono font-bold px-1.5 py-0.5 rounded card">${esc(r.receiptNo)}</span>
+                <span class="font-semibold">${esc(r.memberId)} · ${esc(r.memberName)}</span>
+                <span class="font-bold tabular-nums" style="color:var(--success)">${fmt(r.amount)} ฿</span>
+              </div>
+              <div style="color:var(--muted)">
+                ${esc(r.wat)} (ต.${esc(r.tambon)}) · ${esc(r.itemLabel)} · ${esc(r.paymentMethod)} · วันที่ ${esc(r.paymentDate)}
+                ${r.note ? ` · ${esc(r.note)}` : ""}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${r.slipUrl ? `<a href="${r.slipUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded card" style="color:var(--link)">ดูสลิป</a>` : ""}
+              <button type="button" onclick="previewReceipt(${idx})" class="px-2.5 py-1 rounded card cursor-pointer font-semibold">ดู/พิมพ์ใบสำคัญ</button>
+            </div>
+          </div>`).join("")
+        : '<div style="color:var(--muted)">ยังไม่มีใบสำคัญรับเงินที่บันทึกไว้ — กด "+ ใบสำคัญ กพม." เพื่อเริ่มต้น</div>';
+
+      document.getElementById("logsList").innerHTML = (DATA.recentLogs || []).length
+        ? DATA.recentLogs.map(l => `
+          <div class="p-2.5 rounded-lg surface flex justify-between gap-2">
+            <div>
+              <div class="font-semibold">${esc(l.action)} · ${esc(l.memberId)} ${esc(l.memberName)}</div>
+              <div style="color:var(--muted)">${esc(l.item)} ${l.note ? "· " + esc(l.note) : ""} · ${esc(l.time)}</div>
+            </div>
+            <div class="font-bold tabular-nums">${l.amount ? fmt(l.amount) + " ฿" : "-"}</div>
+          </div>`).join("")
+        : '<div style="color:var(--muted)">ยังไม่มีประวัติการบันทึกผ่าน Web App</div>';
+
+      const driveHtml = renderDriveListHtml();
+      document.getElementById("driveList").innerHTML = driveHtml;
+      document.getElementById("npDriveList").innerHTML = driveHtml;
+    }
+
+    function submitPayment(memberId, type, index, amount) {
+      showToast("กำลังบันทึกลง Google Sheet...");
+      google.script.run
+        .withSuccessHandler(res => {
+          DATA = res; hydrateDropdowns(); renderAll();
+          if (activeMemberId && !document.getElementById("memberModal").classList.contains("hidden")) {
+            openMember(activeMemberId);
+          }
+          showToast("บันทึกข้อมูลลง Google Sheet สำเร็จ");
+        })
+        .withFailureHandler(err => showToast("เกิดข้อผิดพลาด: " + err.message, true))
+        .recordPayment({ memberId, type, index, amount });
+    }
+
+    function openMember(id) {
+      const m = DATA.members.find(x => x.id === id);
+      if (!m) return;
+      activeMemberId = id;
+      document.getElementById("mMeta").textContent = `รหัส ${m.id} · สถานะ: ${m.status}`;
+      document.getElementById("mTitle").textContent = `${m.name} ${m.alias}`;
+      document.getElementById("mSub").textContent = `${m.wat} · ต.${m.tambon} · โทร ${m.phone} · รวม ${fmt(m.total)} บาท`;
+      document.getElementById("mBody").innerHTML = `
+        <div class="space-y-2">
+          <div class="font-bold">บันทึกยอดรายครั้ง (ครั้งที่ 1–9 ชำระแล้วถูกล็อก · ครั้งที่ 10 แก้ไข/ล้างยอดได้)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${DATA.roundMeta.map((r, i) => {
+              const v = m.rounds[i];
+              const isNum = typeof v === "number" && v > 0;
+              const isLockedRound = i < 9 && isNum;
+              return `
+                <div class="p-2.5 rounded-lg surface flex items-center justify-between gap-2">
+                  <div><div class="font-semibold">${r.label}</div><div style="color:var(--muted)">${r.date}</div></div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold tabular-nums">${typeof v === "number" ? fmt(v)+" ฿" : (v || "-")}</span>
+                    ${m.status === "คงอยู่" ? (isNum
+                      ? (isLockedRound
+                        ? `<span class="px-2 py-1 rounded card text-xs font-semibold select-none" style="color:var(--success)">🔒 ชำระแล้ว</span>`
+                        : `<button onclick="submitPayment('${esc(m.id)}','round',${i+1},null)" class="px-2 py-1 rounded card cursor-pointer">ล้าง</button>`)
+                      : `<button onclick="submitPayment('${esc(m.id)}','round',${i+1},500)" class="px-2 py-1 rounded cursor-pointer" style="background:var(--primary);color:var(--primary-fg)">+500</button>`) : ""}
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      document.getElementById("memberModal").classList.remove("hidden");
+    }
+
+    function updateKpmViewUI() {
+      const isKpmTab = state.tab === "kpm";
+      document.getElementById("kpmRound10Panel").classList.toggle("hidden", state.kpmView !== "round10");
+      document.getElementById("kpmLedgerPanel").classList.toggle("hidden", state.kpmView !== "ledger");
+      document.getElementById("kpmLogsPanel").classList.toggle("hidden", state.kpmView !== "logs");
+      document.getElementById("kpmFilterBar").classList.toggle("hidden", !isKpmTab);
+      const tabBarRow = document.getElementById("tabBarRow");
+      tabBarRow.classList.toggle("pb-3", isKpmTab);
+      tabBarRow.classList.toggle("border-b", isKpmTab);
+      document.querySelectorAll(".kpm-view-btn").forEach(button => {
+        const active = isKpmTab && button.dataset.kpmView === state.kpmView;
+        button.style.background = active ? "var(--success)" : "transparent";
+        button.style.color = active ? "#ffffff" : "var(--muted)";
+        button.style.border = `1px solid ${active ? "var(--success)" : "transparent"}`;
+      });
+    }
+
+    function updateTabsUI() {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const act = b.dataset.tab === state.tab;
+        b.style.background = act ? "var(--primary)" : "transparent";
+        b.style.color = act ? "var(--primary-fg)" : "var(--muted)";
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${state.tab}`));
+      updateKpmViewUI();
+      updateNiyaphatViewUI();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; updateTabsUI(); }));
+    document.querySelectorAll(".kpm-view-btn").forEach(button => button.addEventListener("click", () => {
+      state.tab = "kpm";
+      state.kpmView = button.dataset.kpmView;
+      updateTabsUI();
+    }));
+    document.querySelectorAll(".r10-sub-btn").forEach(b => b.addEventListener("click", () => { state.r10Sub = b.dataset.r10sub; renderAll(); }));
+    document.getElementById("fSearch").addEventListener("input", e => { state.search = e.target.value; renderAll(); });
+    document.getElementById("fTambon").addEventListener("change", e => { state.tambon = e.target.value; renderAll(); });
+    document.getElementById("fStatus").addEventListener("change", e => { state.status = e.target.value; renderAll(); });
+    document.getElementById("fRound10").addEventListener("change", e => { state.round10 = e.target.value; renderAll(); });
+    document.getElementById("btnRefresh").addEventListener("click", loadData);
+    document.getElementById("btnOpenReceiptModal").addEventListener("click", () => openReceiptModal());
+    document.getElementById("receiptClose").addEventListener("click", () => document.getElementById("receiptModal").classList.add("hidden"));
+    document.getElementById("mClose").addEventListener("click", () => document.getElementById("memberModal").classList.add("hidden"));
+    document.getElementById("btnOpenAddMember").addEventListener("click", () => document.getElementById("addModal").classList.remove("hidden"));
+    document.getElementById("addClose").addEventListener("click", () => document.getElementById("addModal").classList.add("hidden"));
+
+    function getTodayThai() {
+      const months = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      const d = new Date();
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;
+    }
+
+    function syncRound1to9Lock() {
+      const mId = document.getElementById("rcMember").value;
+      const m = (DATA && DATA.members || []).find(x => x.id === mId);
+      const rcItem = document.getElementById("rcItem");
+      const curVal = rcItem.value || "round:10";
+      if (m) {
+        rcItem.innerHTML = [
+          ...DATA.roundMeta.map((r, i) => {
+            const paid = typeof m.rounds[i] === "number" && m.rounds[i] > 0;
+            const lockedTag = (i < 9 && paid) ? ` (ชำระแล้ว ${fmt(m.rounds[i])}฿ · ล็อก)` : (paid ? ` (ชำระแล้ว ${fmt(m.rounds[i])}฿)` : "");
+            return `<option value="round:${i+1}">ค่าช่วยเหลือ ${esc(r.label)}${lockedTag}</option>`;
+          }),
+          ...DATA.feeMeta.map((f, i) => `<option value="fee:${i+1}">${esc(f)}</option>`)
+        ].join("");
+        rcItem.value = curVal;
+      }
+      const [type, idxStr] = String(rcItem.value || "round:10").split(":");
+      const idx = Number(idxStr) - 1;
+      const existingVal = m ? (type === "fee" ? m.fees[idx] : m.rounds[idx]) : null;
+      const isPaidItem = typeof existingVal === "number" && existingVal > 0;
+      const isLocked = type === "round" && idx >= 0 && idx < 9 && isPaidItem;
+
+      const banner = document.getElementById("rcPaidBanner");
+      if (isPaidItem && m) {
+        banner.innerHTML = `
+          <span>✓ รายการนี้<strong>ชำระแล้ว</strong> (${fmt(existingVal)} บาท)</span>
+          <button type="button" onclick="showMemberItemReceipt('${esc(m.id)}','${esc(type)}',${idx + 1})" class="px-2.5 py-1 rounded font-semibold cursor-pointer" style="background:var(--success);color:#fff">ใบสำคัญชำระเงิน</button>
+        `;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const btn = document.getElementById("rcSubmitBtn");
+      btn.disabled = isLocked;
+      btn.style.opacity = isLocked ? "0.45" : "1";
+      btn.textContent = isLocked ? "🔒 ครั้งที่ 1–9 ชำระแล้ว (ล็อก)" : "บันทึกใบสำคัญรับเงินและชำระ";
+    }
+
+    function showMemberItemReceipt(memberId, type, index) {
+      const m = (DATA && DATA.members || []).find(x => x.id === memberId);
+      if (!m) return;
+      const label = type === "fee" ? DATA.feeMeta[index - 1] : `ค่าช่วยเหลือ ${DATA.roundMeta[index - 1].label}`;
+      const existing = (DATA.receipts || []).find(r => r.memberId === memberId && r.itemLabel === label);
+      if (existing) {
+        showPrintableReceipt(existing);
+        return;
+      }
+      const val = type === "fee" ? m.fees[index - 1] : m.rounds[index - 1];
+      const yr2 = String((new Date().getFullYear() + 543) % 100);
+      showPrintableReceipt({
+        receiptNo: `กพม-วบ-${yr2}-${m.id}-${type === "fee" ? "F" : "R"}${index}`,
+        paymentDate: DATA.meta.asOfText || getTodayThai(),
+        memberId: m.id,
+        memberName: `${m.name} ${m.alias}`.trim(),
+        wat: m.wat,
+        tambon: m.tambon,
+        itemLabel: label,
+        paymentMethod: "บันทึกชำระแล้วในตาราง",
+        amount: Number(val) || 0,
+        receiver: "เจ้าอธิการฐาปกรณ์ เขมจิตฺโต",
+        note: "ออกใบสำคัญชำระเงินจากยอดที่บันทึกแล้วใน Google Sheet"
+      });
+    }
+
+    function openReceiptModal(memberId, type = "round", index = 10, defaultAmount = 500) {
+      if (!DATA) return;
+      const rcMember = document.getElementById("rcMember");
+      rcMember.innerHTML = DATA.members
+        .filter(m => m.status === "คงอยู่")
+        .map(m => {
+          const r10Paid = typeof m.rounds[9] === "number" && m.rounds[9] > 0;
+          return `<option value="${esc(m.id)}">${esc(m.id)} · ${esc(m.name)} (${esc(m.wat)})${r10Paid ? " [ค.10 ชำระแล้ว]" : ""}</option>`;
+        })
+        .join("");
+      if (memberId) rcMember.value = memberId;
+
+      const rcItem = document.getElementById("rcItem");
+      rcItem.innerHTML = [
+        ...DATA.roundMeta.map((r, i) => `<option value="round:${i+1}">ค่าช่วยเหลือ ${esc(r.label)}</option>`),
+        ...DATA.feeMeta.map((f, i) => `<option value="fee:${i+1}">${esc(f)}</option>`)
+      ].join("");
+      rcItem.value = `${type}:${index}`;
+      syncRound1to9Lock();
+
+      document.getElementById("rcAmount").value = defaultAmount;
+      const yr2 = String((new Date().getFullYear() + 543) % 100);
+      const nextSeq = String((DATA.receipts ? DATA.receipts.length : 0) + 1).padStart(3, "0");
+      document.getElementById("rcNo").value = `กพม-วบ-${yr2}/${nextSeq}`;
+      document.getElementById("rcDate").value = getTodayThai();
+      document.getElementById("rcNote").value = "";
+      document.getElementById("rcSlip").value = "";
+      document.getElementById("receiptModal").classList.remove("hidden");
+    }
+
+    document.getElementById("rcMember").addEventListener("change", syncRound1to9Lock);
+    document.getElementById("rcItem").addEventListener("change", syncRound1to9Lock);
+
+    function previewReceipt(idx) {
+      const r = (DATA.receipts || [])[idx];
+      if (!r) return;
+      showPrintableReceipt(r);
+    }
+
+    function showRound10Receipt(memberId) {
+      const m = (DATA && DATA.members || []).find(x => x.id === memberId);
+      if (!m) return;
+      const existing = (DATA.receipts || []).find(r => r.memberId === memberId && String(r.itemLabel || "").includes("ครั้งที่ 10"));
+      if (existing) {
+        showPrintableReceipt(existing);
+        return;
+      }
+      const amt = typeof m.rounds[9] === "number" && m.rounds[9] > 0 ? m.rounds[9] : 500;
+      const yr2 = String((new Date().getFullYear() + 543) % 100);
+      showPrintableReceipt({
+        receiptNo: `กพม-วบ-${yr2}-${m.id}-ค10`,
+        paymentDate: DATA.meta.asOfText || getTodayThai(),
+        memberId: m.id,
+        memberName: `${m.name} ${m.alias}`.trim(),
+        wat: m.wat,
+        tambon: m.tambon,
+        itemLabel: "ค่าช่วยเหลือ ครั้งที่ 10",
+        paymentMethod: "บันทึกชำระแล้วในตาราง",
+        amount: amt,
+        receiver: "เจ้าอธิการฐาปกรณ์ เขมจิตฺโต",
+        note: "ออกใบสำคัญรับเงินจากยอดที่บันทึกชำระแล้วใน Google Sheet"
+      });
+    }
+
+    function showPrintableReceipt(r) {
+      document.getElementById("printArea").innerHTML = `
+        <div class="text-center border-b pb-3" style="border-color:#d1d5db">
+          <div class="text-base font-bold">ใบสำคัญรับเงิน</div>
+          <div class="font-semibold">กองทุนช่วยเหลือพระสังฆาธิการมรณภาพ จังหวัดพิษณุโลก (คณะทำงานอำเภอวัดโบสถ์)</div>
+        </div>
+        <div class="flex justify-between">
+          <div><strong>เลขที่ใบสำคัญรับเงิน:</strong> ${esc(r.receiptNo)}</div>
+          <div><strong>วันที่:</strong> ${esc(r.paymentDate)}</div>
+        </div>
+        <div class="space-y-1 p-3 rounded border" style="border-color:#e5e7eb;background:#f9fafb">
+          <div><strong>ได้รับเงินจาก:</strong> ${esc(r.memberName)} (รหัสสมาชิก ${esc(r.memberId)})</div>
+          <div><strong>วัด / ตำบล:</strong> ${esc(r.wat)} ตำบล${esc(r.tambon)} อำเภอวัดโบสถ์ จังหวัดพิษณุโลก</div>
+        </div>
+        <table class="w-full border-collapse border" style="border-color:#d1d5db">
+          <thead>
+            <tr style="background:#f3f4f6">
+              <th class="border p-2 text-left" style="border-color:#d1d5db">รายการ</th>
+              <th class="border p-2 text-left" style="border-color:#d1d5db">ช่องทางชำระ</th>
+              <th class="border p-2 text-right" style="border-color:#d1d5db">จำนวนเงิน (บาท)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="border p-2" style="border-color:#d1d5db">${esc(r.itemLabel)}</td>
+              <td class="border p-2" style="border-color:#d1d5db">${esc(r.paymentMethod)}</td>
+              <td class="border p-2 text-right font-bold tabular-nums" style="border-color:#d1d5db">${fmt(r.amount)}.00</td>
+            </tr>
+          </tbody>
+        </table>
+        ${r.note ? `<div><strong>หมายเหตุ:</strong> ${esc(r.note)}</div>` : ""}
+        <div class="pt-6 flex justify-end">
+          <div class="text-center space-y-1">
+            <div class="whitespace-nowrap">ลงชื่อ ...................................... ผู้รับเงิน</div>
+            <div>(${esc(r.receiver || "เจ้าอธิการฐาปกรณ์ เขมจิตฺโต")})</div>
+            <div>เลขานุการคณะทำงานอำเภอวัดโบสถ์</div>
+          </div>
+        </div>
+      `;
+      document.getElementById("printReceiptModal").classList.remove("hidden");
+    }
+
+    async function attachSlipPayload(fileInputId, payload) {
+      const fileInput = document.getElementById(fileInputId);
+      if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
+      const file = fileInput.files[0];
+      const buf = await file.arrayBuffer();
+      let binary = "";
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      payload.slipBase64 = btoa(binary);
+      payload.slipName = file.name;
+      payload.slipMime = file.type;
+    }
+
+    document.getElementById("receiptForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const [type, idxStr] = String(fd.get("itemKey") || "round:10").split(":");
+      const payload = {
+        memberId: fd.get("memberId"),
+        type,
+        index: Number(idxStr),
+        amount: Number(fd.get("amount")),
+        receiptNo: fd.get("receiptNo"),
+        paymentDate: fd.get("paymentDate"),
+        paymentMethod: fd.get("paymentMethod"),
+        receiver: fd.get("receiver"),
+        note: fd.get("note")
+      };
+
+      await attachSlipPayload("rcSlip", payload);
+
+      const btn = document.getElementById("rcSubmitBtn");
+      btn.disabled = true;
+      showToast("กำลังบันทึกใบสำคัญรับเงินและยอดชำระลง Google Sheet...");
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          DATA = res; hydrateDropdowns(); renderAll();
+          document.getElementById("receiptModal").classList.add("hidden");
+          showToast("บันทึกใบสำคัญรับเงินและยอดชำระสำเร็จ");
+          if (res.savedReceipt) showPrintableReceipt(res.savedReceipt);
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast("บันทึกไม่สำเร็จ: " + err.message, true);
+        })
+        .recordPayment(payload);
+    });
+
+    document.getElementById("addForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      showToast("กำลังเพิ่มสมาชิกใหม่...");
+      google.script.run
+        .withSuccessHandler(res => {
+          DATA = res; hydrateDropdowns(); renderAll();
+          document.getElementById("addModal").classList.add("hidden");
+          e.target.reset();
+          showToast("เพิ่มสมาชิกใหม่เรียบร้อย");
+        })
+        .withFailureHandler(err => showToast("เพิ่มไม่สำเร็จ: " + err.message, true))
+        .addMember(payload);
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      if (!DATA) return;
+      const rows = getFiltered();
+      const hdr = ["เลขที่สมาชิก","รายนาม","ฉายา","วัด","ตำบล","เบอร์โทร","สถานะ",...DATA.feeMeta,...DATA.roundMeta.map(r=>r.label),"รวม"];
+      const lines = [hdr.map(h=>`"${h}"`).join(",")];
+      rows.forEach(m => lines.push([m.id,m.name,m.alias,m.wat,m.tambon,m.phone,m.status,...m.fees,...m.rounds,m.total].map(v=>`"${v===null?"":String(v).replace(/"/g,'""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF"+lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "kpm_watbot_live.csv"; a.click();
+    });
+
+    document.getElementById("btnOpenSheet").addEventListener("click", () => {
+      document.getElementById("adminError").classList.add("hidden");
+      document.getElementById("adminUnlockedBox").classList.add("hidden");
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPinInput").focus(), 50);
+    });
+    document.getElementById("adminClose").addEventListener("click", () => document.getElementById("adminModal").classList.add("hidden"));
+    document.getElementById("btnToggleChangePin").addEventListener("click", () => document.getElementById("changePinForm").classList.toggle("hidden"));
+
+    document.getElementById("adminPinForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value;
+      const errEl = document.getElementById("adminError");
+      const btn = document.getElementById("adminVerifyBtn");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          document.getElementById("unlockedSheetLink").href = res.spreadsheetUrl;
+          document.getElementById("adminUnlockedBox").classList.remove("hidden");
+          window.open(res.spreadsheetUrl, "_blank", "noopener");
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          errEl.textContent = err.message || "รหัส Admin ไม่ถูกต้อง";
+          errEl.classList.remove("hidden");
+        })
+        .verifyAdminAndGetSheetUrl(pin);
+    });
+
+    document.getElementById("changePinForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const oldPin = document.getElementById("oldPinInput").value;
+      const newPin = document.getElementById("newPinInput").value;
+      google.script.run
+        .withSuccessHandler(() => {
+          document.getElementById("changePinForm").reset();
+          document.getElementById("changePinForm").classList.add("hidden");
+          showToast("เปลี่ยนรหัส Admin เรียบร้อยแล้ว");
+        })
+        .withFailureHandler(err => showToast(err.message || "เปลี่ยนรหัสไม่สำเร็จ", true))
+        .changeAdminPin(oldPin, newPin);
+    });
+
+    function submitQuickPayment(memberId) {
+      if (!verifiedStaffPin) {
+        openStaffModal();
+        return;
+      }
+      showToast("กำลังบันทึกชำระด่วน 500 ฿ ลง Google Sheet...");
+      google.script.run
+        .withSuccessHandler(res => {
+          DATA = res; hydrateDropdowns(); renderAll();
+          showToast("บันทึกชำระด่วน 500 ฿ สำเร็จ");
+        })
+        .withFailureHandler(err => {
+          if (String(err.message || "").includes("เจ้าหน้าที่")) {
+            verifiedStaffPin = "";
+            sessionStorage.removeItem("kpm_staff_pin");
+            renderAll();
+            openStaffModal();
+          }
+          showToast("ไม่สำเร็จ: " + err.message, true);
+        })
+        .recordQuickPayment({ memberId, type: "round", index: 10, amount: 500, staffPin: verifiedStaffPin });
+    }
+
+    function openStaffModal() {
+      document.getElementById("staffError").classList.add("hidden");
+      document.getElementById("staffPinInput").value = "";
+      document.getElementById("staffModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("staffPinInput").focus(), 50);
+    }
+
+    function toggleStaffMode() {
+      if (verifiedStaffPin) {
+        verifiedStaffPin = "";
+        sessionStorage.removeItem("kpm_staff_pin");
+        renderAll();
+        showToast("ออกจากโหมดเจ้าหน้าที่แล้ว");
+      } else {
+        openStaffModal();
+      }
+    }
+
+    document.getElementById("staffClose").addEventListener("click", () => document.getElementById("staffModal").classList.add("hidden"));
+    document.getElementById("btnToggleChangeStaffPin").addEventListener("click", () => document.getElementById("changeStaffPinForm").classList.toggle("hidden"));
+
+    document.getElementById("staffPinForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const pin = document.getElementById("staffPinInput").value.trim();
+      const errEl = document.getElementById("staffError");
+      const btn = document.getElementById("staffVerifyBtn");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(() => {
+          btn.disabled = false;
+          verifiedStaffPin = pin;
+          sessionStorage.setItem("kpm_staff_pin", pin);
+          document.getElementById("staffModal").classList.add("hidden");
+          renderAll();
+          showToast("เข้าสู่โหมดเจ้าหน้าที่สำเร็จ — เปิดใช้งานปุ่มชำระด่วน 500 แล้ว");
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          errEl.textContent = err.message || "รหัสเจ้าหน้าที่ไม่ถูกต้อง";
+          errEl.classList.remove("hidden");
+        })
+        .verifyStaffPin(pin);
+    });
+
+    document.getElementById("changeStaffPinForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const oldPin = document.getElementById("oldStaffPinInput").value;
+      const newPin = document.getElementById("newStaffPinInput").value;
+      google.script.run
+        .withSuccessHandler(() => {
+          if (verifiedStaffPin) {
+            verifiedStaffPin = newPin.trim();
+            sessionStorage.setItem("kpm_staff_pin", verifiedStaffPin);
+          }
+          document.getElementById("changeStaffPinForm").reset();
+          document.getElementById("changeStaffPinForm").classList.add("hidden");
+          showToast("เปลี่ยนรหัสเจ้าหน้าที่เรียบร้อยแล้ว");
+        })
+        .withFailureHandler(err => showToast(err.message || "เปลี่ยนรหัสไม่สำเร็จ", true))
+        .changeStaffPin(oldPin, newPin);
+    });
+
+    // ===== นิตยภัต 2570 (แบบ นภ.3 · ชีท นิตยภัต-2570) =====
+    function npData() {
+      return (DATA && DATA.niyaphat) || { rows: [], groups: [], months: [], totals: { count: 0, monthly: 0, grand: 0, byGroup: {}, paymentsByMonth: {} }, missing: false };
+    }
+
+    function npSections(list) {
+      const groups = npData().groups || [];
+      const known = new Set(groups.map(g => g.label));
+      const extra = [...new Set(list.map(r => r.group).filter(g => g && !known.has(g)))];
+      return [
+        ...groups.map(g => ({ label: g.label, heading: g.heading })),
+        ...extra.map(g => ({ label: g, heading: `อำเภอ วัดโบสถ์(${g})` }))
+      ];
+    }
+
+    function npSum(list) {
+      return list.reduce((a, r) => ({ monthly: a.monthly + (Number(r.monthly) || 0), grand: a.grand + (Number(r.total) || 0) }), { monthly: 0, grand: 0 });
+    }
+
+    function getNiyaphatFiltered() {
+      const q = state.npSearch.trim().toLowerCase();
+      return npData().rows.filter(r => {
+        if (state.npGroup && r.group !== state.npGroup) return false;
+        if (state.npTambon && r.tambon !== state.npTambon) return false;
+        if (q && !`${r.seq} ${r.name} ${r.wat} ${r.tambon} ${r.position} ${r.note} ${r.group}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function hydrateNiyaphatFilters() {
+      const np = npData();
+      const groups = np.groups || [];
+      const gSel = document.getElementById("npGroup");
+      const tSel = document.getElementById("npTambon");
+      const gForm = document.getElementById("npGroupSelect");
+      const gCur = gSel.value, tCur = tSel.value, fCur = gForm.value;
+      const monthSel = document.getElementById("npPaymentMonth");
+      const recMonthSel = document.getElementById("npReceiptMonth");
+      const paymentMonthCur = state.npPaymentMonth || monthSel.value;
+      const recMonthCur = state.npReceiptMonth || recMonthSel.value;
+      const months = np.months || [];
+      gSel.innerHTML = '<option value="">ทุกกลุ่ม</option>' + groups.map(g => `<option value="${esc(g.label)}">${esc(g.heading)}</option>`).join("");
+      const tambons = [...new Set(np.rows.map(r => r.tambon).filter(Boolean))].sort((a, b) => a.localeCompare(b, "th"));
+      tSel.innerHTML = '<option value="">ทุกตำบล</option>' + tambons.map(t => `<option value="${esc(t)}">ต.${esc(t)}</option>`).join("");
+      gForm.innerHTML = groups.map(g => `<option value="${esc(g.label)}">${esc(g.heading)}</option>`).join("");
+      const monthOptions = months.map(m => `<option value="${esc(m.key)}">${esc(m.label)}</option>`).join("");
+      monthSel.innerHTML = monthOptions;
+      document.getElementById("npPaymentMonthSelect").innerHTML = monthOptions;
+      recMonthSel.innerHTML = '<option value="">ทุกเดือน</option>' + monthOptions;
+      gSel.value = gCur;
+      tSel.value = tCur;
+      if (months.some(m => m.key === paymentMonthCur)) monthSel.value = paymentMonthCur;
+      else if (months.length) monthSel.value = months[0].key;
+      state.npPaymentMonth = monthSel.value;
+      recMonthSel.value = months.some(m => m.key === recMonthCur) ? recMonthCur : "";
+      state.npReceiptMonth = recMonthSel.value;
+      if (gSel.value !== gCur) state.npGroup = "";
+      if (tSel.value !== tCur) state.npTambon = "";
+      if (fCur && groups.some(g => g.label === fCur)) gForm.value = fCur;
+    }
+
+    function renderNiyaphat() {
+      const np = npData();
+      const t = np.totals || { count: 0, monthly: 0, grand: 0, byGroup: {} };
+      const groups = np.groups || [];
+      const periodMonths = Number(np.periodMonths) || 6;
+      const partial = np.rows.filter(r => Number(r.months) !== periodMonths);
+
+      document.getElementById("npAsOf").textContent = np.asOfText || "-";
+      document.getElementById("npKpiGrid").innerHTML = [
+        { l: "รายการนิตยภัต ปี 2570", v: `${fmt(t.count)} รูป`, s: `แบบ ${np.formCode || "นภ.3"} · ${np.periodText || ""}`, c: "var(--primary)" },
+        { l: "เดือนละ (รวมทุกกลุ่ม)", v: `${fmt(t.monthly)} ฿`, s: "ยอดที่ต้องจ่ายต่อเดือน", c: "var(--link)" },
+        { l: `รวมทั้งสิ้น ${periodMonths} เดือน`, v: `${fmt(t.grand)} ฿`, s: t.grand === 574200 ? "ตรงกับแบบ นภ.3 (574,200 บาท)" : "แบบ นภ.3 เดิมรวม 574,200 บาท · มีการปรับปรุง", c: "var(--success)" },
+        { l: "จ่ายไม่ครบงวด", v: `${partial.length} รูป`, s: partial.length ? `${partial.length} รายการได้ไม่ครบ ${periodMonths} เดือน (ดูคอลัมน์ เดือน)` : `ทุกรายการได้ครบ ${periodMonths} เดือน`, c: "var(--warning)" }
+      ].map(k => `
+        <div class="card p-4 space-y-1">
+          <div class="text-xs" style="color:var(--muted)">${k.l}</div>
+          <div class="text-2xl font-bold tabular-nums" style="color:${k.c}">${k.v}</div>
+          <div class="text-xs tabular-nums" style="color:var(--muted)">${k.s}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("npGroupGrid").innerHTML = groups.map(g => {
+        const s = (t.byGroup || {})[g.label] || { count: 0, monthly: 0, grand: 0 };
+        const act = state.npGroup === g.label;
+        return `
+          <button type="button" onclick="toggleNpGroup('${esc(g.label)}')" class="text-left p-3 rounded-xl surface cursor-pointer" style="${act ? "border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)" : ""}">
+            <div class="flex justify-between font-bold text-xs"><span>${esc(g.heading)}</span><span style="color:var(--primary)">${s.count} รูป</span></div>
+            <div class="text-xs flex justify-between mt-1 tabular-nums" style="color:var(--muted)"><span>เดือนละ ${fmt(s.monthly)} ฿</span><span>รวม ${fmt(s.grand)} ฿</span></div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("npMissing").classList.toggle("hidden", !np.missing);
+      if (np.missing) {
+        document.getElementById("npMissingMsg").textContent = np.error
+          ? `สร้าง/เปิดชีท ${np.sheetName} ไม่สำเร็จ: ${np.error}`
+          : `ยังไม่มีชีท ${np.sheetName} ใน Google Sheet`;
+      }
+
+      const filtered = getNiyaphatFiltered();
+      const fSum = npSum(filtered);
+      document.getElementById("npFilterSummary").textContent = `แสดง ${filtered.length} / ${np.rows.length} รายการ · เดือนละ ${fmt(fSum.monthly)} ฿ · รวม ${fmt(fSum.grand)} ฿`;
+
+      let html = "";
+      npSections(filtered).forEach(s => {
+        const list = filtered.filter(r => r.group === s.label);
+        if (!list.length) return;
+        const sSum = npSum(list);
+        html += `<tr><td colspan="9" class="pt-3 pb-1 px-2 font-bold">${esc(s.heading)}</td></tr>`;
+        list.forEach(r => {
+          const partialRow = Number(r.months) !== periodMonths;
+          html += `
+            <tr onclick="openNiyaphatForm(${Number(r.seq)})" class="cursor-pointer hover:opacity-85">
+              <td class="py-1.5 px-2 text-center tabular-nums">${esc(r.seq)}</td>
+              <td class="py-1.5 px-2 font-semibold">${esc(r.name)}</td>
+              <td class="py-1.5 px-2">${esc(r.wat)}</td>
+              <td class="py-1.5 px-2">${esc(r.tambon)}</td>
+              <td class="py-1.5 px-2">${esc(r.position)}</td>
+              <td class="py-1.5 px-2 text-right tabular-nums">${fmt(r.monthly)}</td>
+              <td class="py-1.5 px-2 text-center tabular-nums"${partialRow ? ' style="color:var(--warning);font-weight:700"' : ""}>${esc(r.months)}</td>
+              <td class="py-1.5 px-2 text-right font-bold tabular-nums">${fmt(r.total)}</td>
+              <td class="py-1.5 px-2">${esc(r.note)}</td>
+            </tr>
+          `;
+        });
+        html += `
+          <tr style="color:var(--muted)">
+            <td colspan="5" class="py-1 px-2 text-right">รวมกลุ่ม${esc(s.label)}</td>
+            <td class="py-1 px-2 text-right tabular-nums">${fmt(sSum.monthly)}</td>
+            <td></td>
+            <td class="py-1 px-2 text-right tabular-nums">${fmt(sSum.grand)}</td>
+            <td></td>
+          </tr>
+        `;
+      });
+      if (html) {
+        html += `
+          <tr style="border-top:2px solid var(--primary)">
+            <td colspan="5" class="py-2 px-2 text-right font-bold">รวมเป็นเงินทั้งสิ้น</td>
+            <td class="py-2 px-2 text-right font-bold tabular-nums">${fmt(fSum.monthly)}</td>
+            <td></td>
+            <td class="py-2 px-2 text-right font-bold tabular-nums" style="color:var(--primary)">${fmt(fSum.grand)}</td>
+            <td class="py-2 px-2">บาท</td>
+          </tr>
+        `;
+      }
+      document.getElementById("npBody").innerHTML = html || '<tr><td colspan="9" class="py-8 text-center" style="color:var(--muted)">ไม่พบรายการ</td></tr>';
+      renderNiyaphatPayments();
+      renderNiyaphatLogs();
+      updateNiyaphatViewUI();
+    }
+
+    function renderNiyaphatPayments() {
+      const np = npData();
+      const monthKey = state.npPaymentMonth;
+      const month = (np.months || []).find(m => m.key === monthKey);
+      const records = np.rows.map(r => ({ member: r, payment: (r.payments || {})[monthKey] || null }));
+      const paid = records.filter(r => r.payment);
+      const total = paid.reduce((sum, r) => sum + Number(r.payment.amount || 0), 0);
+      document.getElementById("npPaymentKpi").innerHTML = [
+        { label: "รายการที่บันทึกยอดรับ", value: `${fmt(paid.length)} / ${fmt(records.length)} รูป`, color: "var(--primary)" },
+        { label: "ยอดรับจริงเดือนนี้", value: `${fmt(total)} ฿`, color: "var(--success)" }
+      ].map(k => `
+        <div class="card p-3 space-y-1">
+          <div class="text-xs" style="color:var(--muted)">${k.label}</div>
+          <div class="text-xl font-bold tabular-nums" style="color:${k.color}">${k.value}</div>
+        </div>
+      `).join("");
+
+      const q = state.npPaymentSearch.trim().toLowerCase();
+      const filtered = records.filter(({ member }) =>
+        !q || `${member.seq} ${member.name} ${member.wat} ${member.tambon} ${member.position}`.toLowerCase().includes(q)
+      );
+      document.getElementById("npPaymentSummary").textContent =
+        `${month ? month.label : "ไม่ระบุเดือน"} · แสดง ${filtered.length} / ${records.length} รูป · ยอดรับจริง ${fmt(total)} บาท`;
+      document.getElementById("npPaymentBody").innerHTML = filtered.length ? filtered.map(({ member, payment }) => `
+        <tr>
+          <td class="py-2 px-2 text-center tabular-nums">${esc(member.seq)}</td>
+          <td class="py-2 px-2 font-semibold">${esc(member.name)}</td>
+          <td class="py-2 px-2">${esc(member.wat)}</td>
+          <td class="py-2 px-2">${esc(member.tambon)}</td>
+          <td class="py-2 px-2 text-right tabular-nums">${fmt(member.monthly)} ฿</td>
+          <td class="py-2 px-2 text-right font-bold tabular-nums">${payment ? `${fmt(payment.amount)} ฿` : "-"}</td>
+          <td class="py-2 px-2">${payment ? `<div>${esc(payment.paidDate)}</div>${payment.paymentMethod ? `<div class="text-[11px]" style="color:var(--muted)">${esc(payment.paymentMethod)}</div>` : ""}` : "-"}</td>
+          <td class="py-2 px-2 font-semibold">${payment
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px]" style="background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success)">✓ ชำระแล้ว</span>`
+            : `<span style="color:var(--muted)">ยังไม่ชำระ</span>`}</td>
+          <td class="py-2 px-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${payment
+                ? `<button type="button" onclick="showPrintableNiyaphatReceipt(${Number(member.seq)},'${esc(monthKey)}')" class="px-2.5 py-1 rounded cursor-pointer font-semibold" style="background:var(--success);color:#fff">ใบสำคัญชำระเงิน</button>
+                   ${payment.slipUrl ? `<a href="${esc(payment.slipUrl)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded card font-semibold" style="color:var(--link)">ดูหลักฐาน</a>` : ""}
+                   <button type="button" onclick="openNiyaphatPaymentForm(${Number(member.seq)},'${esc(monthKey)}')" class="px-2.5 py-1 rounded card cursor-pointer font-semibold">แก้ไขยอด</button>`
+                : `<button type="button" onclick="openNiyaphatPaymentForm(${Number(member.seq)},'${esc(monthKey)}')" class="px-2.5 py-1 rounded cursor-pointer font-semibold" style="background:var(--primary);color:var(--primary-fg)">บันทึกยอด</button>`}
+            </div>
+          </td>
+        </tr>
+      `).join("") : '<tr><td colspan="9" class="py-8 text-center" style="color:var(--muted)">ไม่พบรายการ</td></tr>';
+    }
+
+    function renderNiyaphatLogs() {
+      const np = npData();
+      const monthLabelMap = {};
+      (np.months || []).forEach(m => { monthLabelMap[m.key] = m.label; });
+
+      const allReceipts = [];
+      (np.rows || []).forEach(member => {
+        Object.entries(member.payments || {}).forEach(([monthKey, payment]) => {
+          if (!payment) return;
+          allReceipts.push({
+            receiptNo: `นภ3-2570-${monthKey}-${String(member.seq).padStart(2, "0")}`,
+            seq: member.seq,
+            name: member.name,
+            wat: member.wat,
+            tambon: payment.tambon || member.tambon,
+            monthKey,
+            monthLabel: monthLabelMap[monthKey] || monthKey,
+            amount: Number(payment.amount || 0),
+            paidDate: payment.paidDate || "",
+            paymentMethod: payment.paymentMethod || "ไม่ระบุ",
+            receiver: payment.receiver || "",
+            note: payment.note || "",
+            slipUrl: payment.slipUrl || ""
+          });
+        });
+      });
+
+      allReceipts.sort((a, b) =>
+        String(b.paidDate).localeCompare(String(a.paidDate)) ||
+        String(b.monthKey).localeCompare(String(a.monthKey)) ||
+        Number(a.seq) - Number(b.seq)
+      );
+
+      const q = state.npReceiptSearch.trim().toLowerCase();
+      const filtered = allReceipts.filter(r => {
+        if (state.npReceiptMonth && r.monthKey !== state.npReceiptMonth) return false;
+        if (q && !`${r.receiptNo} ${r.seq} ${r.name} ${r.wat} ${r.tambon} ${r.monthLabel} ${r.paymentMethod} ${r.note}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const totalAmt = filtered.reduce((sum, r) => sum + r.amount, 0);
+
+      document.getElementById("npReceiptSummary").textContent =
+        `แสดง ${fmt(filtered.length)} / ${fmt(allReceipts.length)} ใบสำคัญ · ยอดรับรวม ${fmt(totalAmt)} บาท`;
+
+      document.getElementById("npReceiptsList").innerHTML = filtered.length
+        ? filtered.map(r => `
+          <div class="p-3 rounded-lg surface flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono font-bold px-1.5 py-0.5 rounded card">${esc(r.receiptNo)}</span>
+                <span class="font-semibold">ลำดับ ${esc(r.seq)} · ${esc(r.name)}</span>
+                <span class="font-bold tabular-nums" style="color:var(--success)">${fmt(r.amount)} ฿</span>
+              </div>
+              <div style="color:var(--muted)">
+                ${esc(r.wat)} (ต.${esc(r.tambon)}) · ประจำเดือน ${esc(r.monthLabel)} · ${esc(r.paymentMethod)} · วันที่ ${esc(formatThaiShortDate(r.paidDate))}
+                ${r.note ? ` · ${esc(r.note)}` : ""}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${r.slipUrl ? `<a href="${esc(r.slipUrl)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded card" style="color:var(--link)">ดูสลิป</a>` : ""}
+              <button type="button" onclick="openNiyaphatPaymentForm(${Number(r.seq)},'${esc(r.monthKey)}')" class="px-2.5 py-1 rounded card cursor-pointer">แก้ไขยอด</button>
+              <button type="button" onclick="showPrintableNiyaphatReceipt(${Number(r.seq)},'${esc(r.monthKey)}')" class="px-2.5 py-1 rounded card cursor-pointer font-semibold">ดู/พิมพ์ใบสำคัญ</button>
+            </div>
+          </div>`).join("")
+        : '<div style="color:var(--muted)">ยังไม่มีใบสำคัญรับเงินนิตยภัตที่บันทึกไว้ — กด "+ ใบสำคัญ นิตยภัต" เพื่อเริ่มต้น</div>';
+
+      const npLogs = (DATA && DATA.recentLogs || []).filter(l => String(l.action || "").includes("นิตยภัต"));
+      document.getElementById("npLogsList").innerHTML = npLogs.length
+        ? npLogs.map(l => `
+          <div class="p-2.5 rounded-lg surface flex justify-between gap-2">
+            <div>
+              <div class="font-semibold">${esc(l.action)} · ลำดับ ${esc(l.memberId)} ${esc(l.memberName)}</div>
+              <div style="color:var(--muted)">${esc(l.item)} ${l.note ? "· " + esc(l.note) : ""} · ${esc(l.time)}</div>
+            </div>
+            <div class="font-bold tabular-nums">${l.amount ? fmt(l.amount) + " ฿" : "-"}</div>
+          </div>`).join("")
+        : '<div style="color:var(--muted)">ยังไม่มีประวัติการบันทึกนิตยภัตผ่าน Web App</div>';
+    }
+
+    function updateNiyaphatViewUI() {
+      const isNiyaphatTab = state.tab === "niyaphat";
+      document.getElementById("npRosterPanel").classList.toggle("hidden", state.npView !== "roster");
+      document.getElementById("npPaymentPanel").classList.toggle("hidden", state.npView !== "payments");
+      document.getElementById("npLogsPanel").classList.toggle("hidden", state.npView !== "logs");
+      document.querySelectorAll(".np-view-btn").forEach(button => {
+        const active = isNiyaphatTab && button.dataset.npView === state.npView;
+        button.style.background = active ? "var(--success)" : "transparent";
+        button.style.color = active ? "#ffffff" : "var(--muted)";
+        button.style.border = `1px solid ${active ? "var(--success)" : "transparent"}`;
+      });
+    }
+
+    function formatThaiShortDate(isoOrText) {
+      const m = String(isoOrText || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(isoOrText || getTodayThai());
+      const months = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${Number(m[1]) + 543}`;
+    }
+
+    function showPrintableNiyaphatReceipt(seq, monthKey) {
+      const np = npData();
+      const member = np.rows.find(r => Number(r.seq) === Number(seq));
+      if (!member) return;
+      const key = monthKey || document.getElementById("npPaymentMonth").value;
+      const payment = (member.payments || {})[key];
+      if (!payment) {
+        showToast("เดือนนี้ยังไม่มียอดชำระ", true);
+        return;
+      }
+      const monthObj = (np.months || []).find(m => m.key === key);
+      const monthLabel = monthObj ? monthObj.label : key;
+      const receiptNo = `นภ3-2570-${key}-${String(member.seq).padStart(2, "0")}`;
+      const receiverName = payment.receiver || "เจ้าอธิการฐาปกรณ์ เขมจิตฺโต";
+      const methodName = payment.paymentMethod || "ไม่ระบุ";
+      document.getElementById("printArea").innerHTML = `
+        <div class="text-center border-b pb-3" style="border-color:#d1d5db">
+          <div class="text-base font-bold">ใบสำคัญรับเงิน / หลักฐานการชำระนิตยภัต</div>
+          <div class="font-semibold">บัญชีนิตยภัต ประจำปีงบประมาณ 2570 · คณะสงฆ์อำเภอวัดโบสถ์ จังหวัดพิษณุโลก</div>
+        </div>
+        <div class="flex justify-between">
+          <div><strong>เลขที่ใบสำคัญ:</strong> ${esc(receiptNo)}</div>
+          <div><strong>วันที่รับ:</strong> ${esc(formatThaiShortDate(payment.paidDate))}</div>
+        </div>
+        <div class="space-y-1 p-3 rounded border" style="border-color:#e5e7eb;background:#f9fafb">
+          <div><strong>ผู้ชำระ / เจ้าของบัญชี:</strong> ${esc(member.name)} (ลำดับที่ ${esc(member.seq)})</div>
+          <div><strong>วัด / ตำบล / ตำแหน่ง:</strong> ${esc(member.wat)} ต.${esc(member.tambon)} · ${esc(member.position)}</div>
+          <div><strong>ช่องทางชำระ:</strong> ${esc(methodName)}</div>
+        </div>
+        <table class="w-full border-collapse border" style="border-color:#d1d5db">
+          <thead>
+            <tr style="background:#f3f4f6">
+              <th class="border p-2 text-left" style="border-color:#d1d5db">รายการ</th>
+              <th class="border p-2 text-right" style="border-color:#d1d5db">อัตราตามบัญชี (บาท)</th>
+              <th class="border p-2 text-right" style="border-color:#d1d5db">ยอดรับจริง (บาท)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="border p-2" style="border-color:#d1d5db">เงินอุดหนุนอุปถัมภ์นิตยภัต ประจำเดือน ${esc(monthLabel)}</td>
+              <td class="border p-2 text-right tabular-nums" style="border-color:#d1d5db">${fmt(member.monthly)}.00</td>
+              <td class="border p-2 text-right font-bold tabular-nums" style="border-color:#d1d5db">${fmt(payment.amount)}.00</td>
+            </tr>
+          </tbody>
+        </table>
+        ${payment.note ? `<div><strong>หมายเหตุ:</strong> ${esc(payment.note)}</div>` : ""}
+        ${payment.slipUrl ? `<div><strong>หลักฐาน:</strong> <a href="${esc(payment.slipUrl)}" target="_blank" rel="noopener" style="color:#0f766e;text-decoration:underline">เปิดไฟล์หลักฐานใน Google Drive</a></div>` : ""}
+        <div class="pt-6 grid grid-cols-2 gap-4 text-center">
+          <div class="space-y-1">
+            <div class="whitespace-nowrap">ลงชื่อ .............................. ผู้ชำระเงิน</div>
+            <div>(${esc(member.name)})</div>
+          </div>
+          <div class="space-y-1">
+            <div class="whitespace-nowrap">ลงชื่อ .............................. ผู้รับเงิน</div>
+            <div>(${esc(receiverName)})</div>
+            <div>เลขานุการคณะทำงานอำเภอวัดโบสถ์</div>
+          </div>
+        </div>
+      `;
+      document.getElementById("printReceiptModal").classList.remove("hidden");
+    }
+
+    function hydrateNpPaymentMemberSelect(monthKey, preferredSeq) {
+      const sel = document.getElementById("npPaymentMemberSelect");
+      const rows = npData().rows || [];
+      const curVal = preferredSeq !== undefined && preferredSeq !== null ? String(preferredSeq) : sel.value;
+      sel.innerHTML = rows.map(r => {
+        const paid = Boolean((r.payments || {})[monthKey]);
+        return `<option value="${esc(r.seq)}">${esc(r.seq)} · ${esc(r.name)} (${esc(r.wat)} ต.${esc(r.tambon)})${paid ? " [ชำระแล้ว]" : ""}</option>`;
+      }).join("");
+      if (curVal && rows.some(r => String(r.seq) === curVal)) {
+        sel.value = curVal;
+      } else {
+        const firstUnpaid = rows.find(r => !(r.payments || {})[monthKey]);
+        if (firstUnpaid) sel.value = String(firstUnpaid.seq);
+      }
+    }
+
+    function syncNpPaymentModalStatus() {
+      const form = document.getElementById("npPaymentForm");
+      const monthKey = document.getElementById("npPaymentMonthSelect").value;
+      const memberSel = document.getElementById("npPaymentMemberSelect");
+      hydrateNpPaymentMemberSelect(monthKey, memberSel.value);
+      const seq = Number(memberSel.value);
+      const member = npData().rows.find(r => Number(r.seq) === seq);
+      if (!member) return;
+      document.getElementById("npPaymentSubtitle").textContent = `${member.name} · ${member.wat} ต.${member.tambon} · เดือนละ ${fmt(member.monthly)} บาท`;
+      const payment = (member.payments || {})[monthKey];
+      const banner = document.getElementById("npPaymentStatusBanner");
+      const submitBtn = document.getElementById("npPaymentSubmit");
+      document.getElementById("npPaymentTitle").textContent = payment
+        ? `ชำระแล้ว · ลำดับที่ ${member.seq}`
+        : `บันทึกยอดรับ · ลำดับที่ ${member.seq}`;
+      form.elements.namedItem("amount").value = payment ? payment.amount : member.monthly;
+      const today = new Date();
+      const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const paidDate = payment && /^\d{4}-\d{2}-\d{2}$/.test(payment.paidDate) ? payment.paidDate : localDate;
+      form.elements.namedItem("paidDate").value = paidDate;
+      form.elements.namedItem("paymentMethod").value = (payment && payment.paymentMethod) ? payment.paymentMethod : "โอนบัญชีธนาคาร";
+      form.elements.namedItem("receiver").value = (payment && payment.receiver) ? payment.receiver : "เจ้าอธิการฐาปกรณ์ เขมจิตฺโต";
+      form.elements.namedItem("note").value = payment ? payment.note || "" : "";
+      document.getElementById("npPaymentSlip").value = "";
+
+      const slipRow = document.getElementById("npExistingSlipRow");
+      if (payment && payment.slipUrl) {
+        slipRow.innerHTML = `หลักฐานเดิมที่แนบไว้: <a href="${esc(payment.slipUrl)}" target="_blank" rel="noopener" class="underline font-semibold" style="color:var(--link)">เปิดดูหลักฐานใน Google Drive →</a> (หากไม่เลือกไฟล์ใหม่ ระบบจะเก็บลิงก์เดิมไว้)`;
+        slipRow.classList.remove("hidden");
+      } else {
+        slipRow.classList.add("hidden");
+      }
+
+      if (payment) {
+        banner.innerHTML = `
+          <span>✓ เดือนนี้<strong>ชำระแล้ว</strong> (${fmt(payment.amount)} บาท · วันที่ ${esc(payment.paidDate)})</span>
+          <button type="button" onclick="showPrintableNiyaphatReceipt(${seq},'${esc(monthKey)}')" class="px-2.5 py-1 rounded font-semibold cursor-pointer" style="background:var(--success);color:#fff">ใบสำคัญชำระเงิน</button>
+        `;
+        banner.classList.remove("hidden");
+        submitBtn.textContent = "อัปเดตยอดชำระ";
+      } else {
+        banner.classList.add("hidden");
+        submitBtn.textContent = "บันทึกชำระและออกใบสำคัญ";
+      }
+    }
+
+    function openNiyaphatPaymentForm(seq, preferredMonthKey) {
+      if (!DATA) return;
+      const np = npData();
+      if (!(np.rows || []).length) {
+        showToast("ยังไม่มีข้อมูลบัญชีนิตยภัต", true);
+        return;
+      }
+      const monthKey = preferredMonthKey || document.getElementById("npPaymentMonth").value || ((np.months || [])[0] || {}).key || "";
+      document.getElementById("npPaymentMonthSelect").value = monthKey;
+      hydrateNpPaymentMemberSelect(monthKey, seq);
+      syncNpPaymentModalStatus();
+      document.getElementById("npPaymentModal").classList.remove("hidden");
+    }
+
+    document.getElementById("btnOpenNpPaymentModal").addEventListener("click", () => openNiyaphatPaymentForm());
+    document.getElementById("npPaymentMemberSelect").addEventListener("change", syncNpPaymentModalStatus);
+    document.getElementById("npPaymentMonthSelect").addEventListener("change", syncNpPaymentModalStatus);
+
+    document.getElementById("npPaymentForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const form = e.target;
+      const payload = Object.fromEntries(new FormData(form).entries());
+      payload.seq = Number(payload.seq);
+      payload.amount = Number(payload.amount);
+      await attachSlipPayload("npPaymentSlip", payload);
+      const btn = document.getElementById("npPaymentSubmit");
+      btn.disabled = true;
+      showToast("กำลังบันทึกยอดรับนิตยภัต...");
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          DATA = res; hydrateDropdowns(); renderAll();
+          document.getElementById("npPaymentModal").classList.add("hidden");
+          showToast("✓ ชำระเงินเรียบร้อยแล้ว — ออกใบสำคัญชำระเงินสำเร็จ");
+          showPrintableNiyaphatReceipt(payload.seq, payload.monthKey);
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showToast("บันทึกยอดรับไม่สำเร็จ: " + err.message, true);
+        })
+        .recordNiyaphatPayment(payload);
+    });
+
+    function toggleNpGroup(g) {
+      state.npGroup = state.npGroup === g ? "" : g;
+      document.getElementById("npGroup").value = state.npGroup;
+      renderAll();
+    }
+
+    function openNiyaphatForm(seq) {
+      const np = npData();
+      const f = document.getElementById("npForm");
+      const el = n => f.elements.namedItem(n);
+      const isEdit = seq !== undefined && seq !== null;
+      const r = isEdit ? np.rows.find(x => Number(x.seq) === Number(seq)) : null;
+      if (isEdit && !r) return;
+      hydrateNiyaphatFilters();
+      f.reset();
+      document.getElementById("npFormTitle").textContent = isEdit ? `แก้ไขรายการลำดับที่ ${r.seq}` : "เพิ่มรายการนิตยภัต 2570";
+      document.getElementById("npDeleteBtn").classList.toggle("hidden", !isEdit);
+      el("seq").value = isEdit ? r.seq : "";
+      el("monthly").value = isEdit ? r.monthly : 1800;
+      el("months").value = isEdit ? r.months : (Number(np.periodMonths) || 6);
+      if (isEdit) {
+        el("name").value = r.name;
+        el("wat").value = r.wat;
+        el("tambon").value = r.tambon;
+        el("position").value = r.position;
+        el("note").value = r.note;
+        const gSel = el("group");
+        if (![...gSel.options].some(o => o.value === r.group)) {
+          gSel.insertAdjacentHTML("beforeend", `<option value="${esc(r.group)}">${esc(r.group)}</option>`);
+        }
+        gSel.value = r.group;
+      } else if (state.npGroup) {
+        el("group").value = state.npGroup;
+      }
+      document.getElementById("npModal").classList.remove("hidden");
+      setTimeout(() => el("name").focus(), 50);
+    }
+
+    function npAfterData(res, msg) {
+      DATA = res; hydrateDropdowns(); renderAll();
+      document.getElementById("npModal").classList.add("hidden");
+      showToast(msg);
+    }
+
+    document.getElementById("npForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const isEdit = payload.seq !== "";
+      const btn = document.getElementById("npSubmitBtn");
+      btn.disabled = true;
+      showToast(isEdit ? "กำลังบันทึกการแก้ไขลง Google Sheet..." : "กำลังเพิ่มรายการลง Google Sheet...");
+      const onOk = res => {
+        btn.disabled = false;
+        npAfterData(res, isEdit ? "บันทึกการแก้ไขรายการนิตยภัตเรียบร้อย" : "เพิ่มรายการนิตยภัตเรียบร้อย");
+      };
+      const onFail = err => { btn.disabled = false; showToast("บันทึกไม่สำเร็จ: " + err.message, true); };
+      if (isEdit) {
+        google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail).updateNiyaphatRow(payload);
+      } else {
+        google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail).addNiyaphatRow(payload);
+      }
+    });
+
+    document.getElementById("npDeleteBtn").addEventListener("click", () => {
+      const seq = document.getElementById("npSeq").value;
+      const r = npData().rows.find(x => String(x.seq) === String(seq));
+      if (!r) return;
+      if (!confirm(`ลบลำดับที่ ${seq} · ${r.name} (${r.wat}) ออกจากชีทนิตยภัต?\nลำดับที่ของรายการถัดไปจะเรียงใหม่ให้อัตโนมัติ`)) return;
+      const btn = document.getElementById("npDeleteBtn");
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(res => { btn.disabled = false; npAfterData(res, "ลบรายการนิตยภัตเรียบร้อยแล้ว"); })
+        .withFailureHandler(err => { btn.disabled = false; showToast("ลบไม่สำเร็จ: " + err.message, true); })
+        .deleteNiyaphatRow(Number(seq));
+    });
+
+    document.getElementById("btnNpCreate").addEventListener("click", () => {
+      showToast("กำลังสร้างชีทนิตยภัต-2570 จากแบบ นภ.3...");
+      google.script.run
+        .withSuccessHandler(res => { DATA = res; hydrateDropdowns(); renderAll(); showToast("สร้างชีทนิตยภัต-2570 เรียบร้อยแล้ว"); })
+        .withFailureHandler(err => showToast("สร้างชีทไม่สำเร็จ: " + err.message, true))
+        .createNiyaphatSheet();
+    });
+
+    document.getElementById("btnNpCsv").addEventListener("click", () => {
+      const rows = getNiyaphatFiltered();
+      if (!rows.length) return;
+      const hdr = ["ลำดับที่", "กลุ่ม", "ชื่อ - ฉายา", "วัด", "ตำบล", "ตำแหน่ง", "เดือนละ (บาท)", "จำนวนเดือน", "รวม (บาท)", "หมายเหตุ"];
+      const lines = [hdr.map(h => `"${h}"`).join(",")];
+      rows.forEach(r => lines.push([r.seq, r.group, r.name, r.wat, r.tambon, r.position, r.monthly, r.months, r.total, r.note].map(v => `"${String(v === null || v === undefined ? "" : v).replace(/"/g, '""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "niyaphat_2570_watbot.csv"; a.click();
+    });
+
+    function showPrintableNiyaphat() {
+      const np = npData();
+      if (!np.rows.length) { showToast("ไม่มีข้อมูลนิตยภัตสำหรับพิมพ์", true); return; }
+      const cell = "border:1px solid #000;padding:2px 4px;vertical-align:top";
+      const num = "text-align:right;white-space:nowrap";
+      let body = "";
+      npSections(np.rows).forEach(s => {
+        const list = np.rows.filter(r => r.group === s.label);
+        if (!list.length) return;
+        body += `<tr><td colspan="8" style="padding:8px 2px 3px;font-weight:700">${esc(s.heading)}</td></tr>`;
+        list.forEach(r => {
+          body += `
+            <tr>
+              <td style="${cell};text-align:center">${esc(r.seq)}</td>
+              <td style="${cell}">${esc(r.name)}</td>
+              <td style="${cell}">${esc(r.wat)}</td>
+              <td style="${cell}">${esc(r.tambon)}</td>
+              <td style="${cell}">${esc(r.position)}</td>
+              <td style="${cell};${num}">${fmt(r.monthly)}</td>
+              <td style="${cell};${num}">${fmt(r.total)}</td>
+              <td style="${cell}">${esc(r.note)}</td>
+            </tr>
+          `;
+        });
+      });
+      const heads = ["ลำดับที่", "ชื่อ - ฉายา", "วัด", "ตำบล", "ตำแหน่ง", "เดือนละ", "รวม 6 เดือน", "หมายเหตุ"];
+      document.getElementById("printNiyaphatArea").innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span>จังหวัด พิษณุโลก&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;นิกาย มหานิกาย</span>
+          <span>${esc(np.formCode || "นภ.3")}</span>
+        </div>
+        <div style="text-align:center;font-weight:700;font-size:12px;margin:4px 0 6px;line-height:1.5">
+          ${esc(np.title || "")}<br>ประจำปีงบประมาณ ${esc(np.fiscalYear || "2570")} ${esc(np.periodText || "")}
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:10px">
+          <thead>
+            <tr style="border-top:2px solid #000;border-bottom:2px solid #000">
+              ${heads.map((h, i) => `<th style="padding:2px 4px;text-align:${i === 0 ? "center" : i === 5 || i === 6 ? "right" : "left"}">${h}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>${body}</tbody>
+        </table>
+        <div style="display:flex;justify-content:flex-end;align-items:center;font-weight:700;font-size:11px;margin-top:4px">
+          <span>รวมเป็นเงินทั้งสิ้น&nbsp;&nbsp;</span>
+          <span style="min-width:96px;text-align:right;white-space:nowrap">${fmt((np.totals || {}).grand || 0)}</span>
+          <span>&nbsp;&nbsp;บาท</span>
+        </div>
+        <div style="text-align:center;font-size:11px;margin-top:48px;line-height:1.9">
+          รับรองตามนี้<br><br>( ${esc(np.signatory || "")} )<br>${esc(np.signatoryTitle || "")}
+        </div>
+        <div style="font-size:9px;color:#555;margin-top:12px">พิมพ์จากระบบ กพม.พล.-2 อำเภอวัดโบสถ์ · ข้อมูล ณ ${esc(np.asOfText || "-")}</div>
+      `;
+      document.body.classList.add("print-niyaphat");
+      document.getElementById("printNiyaphatModal").classList.remove("hidden");
+    }
+
+    function closeNiyaphatPrint() {
+      document.getElementById("printNiyaphatModal").classList.add("hidden");
+      document.body.classList.remove("print-niyaphat");
+    }
+
+    document.getElementById("npSearch").addEventListener("input", e => { state.npSearch = e.target.value; renderAll(); });
+    document.getElementById("npGroup").addEventListener("change", e => { state.npGroup = e.target.value; renderAll(); });
+    document.getElementById("npTambon").addEventListener("change", e => { state.npTambon = e.target.value; renderAll(); });
+    document.querySelectorAll(".np-view-btn").forEach(button => button.addEventListener("click", () => {
+      state.tab = "niyaphat";
+      state.npView = button.dataset.npView;
+      updateTabsUI();
+    }));
+    document.getElementById("npPaymentMonth").addEventListener("change", e => {
+      state.npPaymentMonth = e.target.value;
+      renderNiyaphatPayments();
+    });
+    document.getElementById("npPaymentSearch").addEventListener("input", e => {
+      state.npPaymentSearch = e.target.value;
+      renderNiyaphatPayments();
+    });
+    document.getElementById("npReceiptSearch").addEventListener("input", e => {
+      state.npReceiptSearch = e.target.value;
+      renderNiyaphatLogs();
+    });
+    document.getElementById("npReceiptMonth").addEventListener("change", e => {
+      state.npReceiptMonth = e.target.value;
+      renderNiyaphatLogs();
+    });
+    document.getElementById("btnNpAdd").addEventListener("click", () => openNiyaphatForm());
+    document.getElementById("btnNpPrint").addEventListener("click", showPrintableNiyaphat);
+    document.getElementById("npClose").addEventListener("click", () => document.getElementById("npModal").classList.add("hidden"));
+    document.getElementById("npPaymentClose").addEventListener("click", () => document.getElementById("npPaymentModal").classList.add("hidden"));
+    window.addEventListener("afterprint", () => document.body.classList.remove("print-niyaphat"));
+
+    updateTabsUI();
+    loadData();
+  </script>
+</body>
+</html>
